@@ -15,6 +15,8 @@ const c = getContent(Astro.currentLocale);
 const { id, title, subtitle } = c.sections.projects;
 const { projects, ui } = c;
 const views = ['desktop', 'mobile'] as const;
+// Project names sit one level below the section title (h1 on its own page, h2 inside another page).
+const ProjectHeading = page ? 'h2' : 'h3';
 ---
 
 <Section id={id} tone="dark" labelledBy={`${id}-title`} class={page ? 'pt-36!' : ''}>
@@ -111,7 +113,7 @@ const views = ['desktop', 'mobile'] as const;
                       <Image src={p.logo} alt="" widths={[48, 96]} sizes="40px" class="size-full object-contain" />
                     </span>
                   )}
-                  <h3 class="text-2xl font-semibold">{p.name}</h3>
+                  <ProjectHeading class="text-2xl font-semibold">{p.name}</ProjectHeading>
                   {p.status && (
                     <span class="rounded-full border border-accent-light px-3 py-0.5 text-xs font-semibold text-accent-light">
                       {p.status}
