@@ -207,6 +207,7 @@
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse 75% 65% at 65% 45%, #000, transparent 78%);
 }
+/* Static dashes on purpose: animating stroke-dashoffset repaints the whole graph every frame (TBT 1.5 s on mobile). */
 .net-line {
   stroke: var(--color-accent-light);
   stroke-opacity: 0.4;
@@ -244,11 +245,6 @@
     transform: translate3d(-4rem, -4rem, 0) scale(0.9);
   }
 }
-@keyframes net-flow {
-  to {
-    stroke-dashoffset: -80;
-  }
-}
 @keyframes net-pulse {
   0% {
     opacity: 0.8;
@@ -282,13 +278,6 @@
   }
   .blob-b {
     animation: blob-b 28s ease-in-out infinite alternate;
-  }
-  .net-line {
-    animation: net-flow 6s linear infinite;
-  }
-  .net-line-r {
-    animation-direction: reverse;
-    animation-duration: 8s;
   }
   .net-pulse {
     animation: net-pulse 3.4s ease-out infinite;

@@ -34,7 +34,7 @@ const line = (a: number, b: number) => {
   <div class="absolute top-1/2 left-1/2 w-[34rem] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-45 sm:w-[46rem] lg:w-[62rem]">
     <svg data-graph class="net-float h-auto w-full" viewBox="0 0 480 420" fill="none" focusable="false">
       <g>
-        {edges.map(([a, b], i) => <path data-edge={`${a}-${b}`} class:list={['net-line', i % 2 === 1 && 'net-line-r']} d={line(a, b)} />)}
+        {edges.map(([a, b]) => <path data-edge={`${a}-${b}`} class="net-line" d={line(a, b)} />)}
       </g>
       <g>
         {
