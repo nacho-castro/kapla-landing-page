@@ -172,10 +172,9 @@ const esFounder: Content['founder'] = {
 const es: Content = {
   lang: 'es',
   meta: {
-    title: 'KAPLA | Automatización, IA y sistemas para PyMEs',
-    // TODO-CONTENIDO: owner approval of this proposed meta description.
+    title: 'KAPLA | Automatización e IA para PyMEs en Argentina',
     description:
-      'KAPLA organiza y automatiza el negocio de tu PyME: inteligencia artificial, páginas web, CRMs y gestión de redes. Pedí una auditoría gratis.',
+      'Automatizamos los procesos de tu PyME con inteligencia artificial, CRM a medida, páginas web y gestión de redes. Escribinos y pedí tu auditoría gratis.',
     ogImageAlt: 'Logo de KAPLA sobre fondo azul oscuro',
   },
   ui: {
@@ -317,12 +316,14 @@ const es: Content = {
   },
   pages: {
     projects: {
-      metaTitle: 'Proyectos | KAPLA',
-      metaDescription: 'Sistemas y sitios web que KAPLA ya diseñó y puso en marcha. Mirá cómo se ven y cómo funcionan.',
+      metaTitle: 'Proyectos: sistemas y páginas web a medida | KAPLA',
+      metaDescription:
+        'Conocé los sistemas y sitios web que diseñamos en KAPLA: capturas reales de cada proyecto, qué resuelve y cómo se ve en la computadora y en el celular.',
     },
     about: {
-      metaTitle: 'Nosotros | KAPLA',
-      metaDescription: 'Quiénes somos en KAPLA y cómo ayudamos a las PyMEs a automatizar su trabajo con inteligencia artificial.',
+      metaTitle: 'Nosotros: quiénes somos y cómo te ayudamos | KAPLA',
+      metaDescription:
+        'Conocé a KAPLA y a su fundador, Ignacio Castro, ingeniero de software. Ayudamos a PyMEs a automatizar tareas repetitivas con inteligencia artificial.',
     },
   },
   notFound: {
@@ -333,8 +334,9 @@ const es: Content = {
     back: 'Volver al inicio',
   },
   privacy: {
-    metaTitle: 'Aviso de privacidad | KAPLA',
-    metaDescription: 'Cómo KAPLA usa los datos que nos compartís al escribirnos.',
+    metaTitle: 'Aviso de privacidad y uso de datos personales | KAPLA',
+    metaDescription:
+      'Cómo KAPLA usa los datos que nos compartís por WhatsApp o email, para qué los usamos y cómo pedir que los corrijamos o borremos, según la Ley 25.326.',
     title: 'Aviso de privacidad',
     updatedLabel: 'Última actualización',
     updated: '22 de octubre de 2026',
@@ -407,9 +409,9 @@ const enFounder: Content['founder'] = {
 const en: Content = {
   lang: 'en',
   meta: {
-    title: 'KAPLA | Automation, AI and systems for small businesses',
+    title: 'KAPLA | Process automation and AI for small businesses',
     description:
-      'KAPLA organizes and automates your small business: artificial intelligence, websites, CRMs and social media management. Request a free audit.',
+      'We automate your small business processes with artificial intelligence, custom CRMs, websites and social media management. Message us for a free audit.',
     ogImageAlt: 'KAPLA logo on a dark blue background',
   },
   ui: {
@@ -548,12 +550,14 @@ const en: Content = {
   },
   pages: {
     projects: {
-      metaTitle: 'Projects | KAPLA',
-      metaDescription: 'Systems and websites KAPLA has already designed and launched. See how they look and how they work.',
+      metaTitle: 'Projects: custom business systems and websites | KAPLA',
+      metaDescription:
+        'See the systems and websites we designed at KAPLA: real screenshots of each project, the problem it solves and how it looks on desktop and on mobile.',
     },
     about: {
-      metaTitle: 'About us | KAPLA',
-      metaDescription: 'Who we are at KAPLA and how we help small businesses automate their work with artificial intelligence.',
+      metaTitle: 'About KAPLA: who we are and how we help small businesses',
+      metaDescription:
+        'Meet KAPLA and its founder, Ignacio Castro, a software engineer. We help small businesses automate repetitive work with artificial intelligence.',
     },
   },
   notFound: {
@@ -564,8 +568,9 @@ const en: Content = {
     back: 'Back to home',
   },
   privacy: {
-    metaTitle: 'Privacy notice | KAPLA',
-    metaDescription: 'How KAPLA uses the data you share with us when you contact us.',
+    metaTitle: 'Privacy notice: how we use your personal data | KAPLA',
+    metaDescription:
+      'How KAPLA uses the data you share with us on WhatsApp or by email, what we use it for and how to ask us to correct or delete it, under Argentine law.',
     title: 'Privacy notice',
     updatedLabel: 'Last updated',
     updated: 'October 22, 2026',
