@@ -39,7 +39,7 @@ Menos secciones y más claras. No agregar nada fuera del alcance.
 ## Idioma y tono
 - Español, tono **cercano y directo, con voseo argentino** ("Escribinos", "Probá") [DECISIÓN].
 - Frases cortas, sin jerga técnica, sin promesas exageradas ni superlativos vacíos.
-- Texto del código y commits en inglés. El sitio tiene **dos idiomas**: español (`/`, `<html lang="es">`, voseo) e inglés (`/en/`). Todo el texto traducible está en `src/data/content.ts` (bloques `es` y `en`, siempre sincronizados); los datos neutros en `src/data/site.ts`. Selector de idioma con banderas de España y EE.UU. en el navbar.
+- Texto del código y commits en inglés. El sitio tiene **dos idiomas**: español (`/`, `<html lang="es-AR">`, voseo) e inglés (`/en/`). Todo el texto traducible está en `src/data/content.ts` (bloques `es` y `en`, siempre sincronizados); los datos neutros en `src/data/site.ts`. Selector de idioma con banderas de España y EE.UU. en el navbar.
 - **Sin emojis** en ningún lado: ni en la página, ni en el código, ni en los commits.
 
 ## Estructura de la página (una sola página con anclas)
@@ -85,6 +85,7 @@ Estilo: **minimalista, ordenado y profesional.**
 - Peso total de la página inicial lo más bajo posible; imágenes optimizadas.
 
 ## SEO y accesibilidad
+- URL preferida: **`https://www.kaplatech.com.ar`, sin barra final** (salvo la raíz). Canonical, hreflang, `og:url`, JSON-LD, sitemap y robots se generan desde una sola fuente (`site` en `astro.config.mjs` + rutas de `content.ts`, vía `src/utils/urls.ts`). `trailingSlash` alineado en `astro.config.mjs` y `vercel.json`.
 - `<title>` y meta description claros, Open Graph y Twitter card con imagen propia,
   favicon, `sitemap.xml`, `robots.txt`, URL canónica y datos estructurados `Organization`.
 - HTML semántico (`header`, `nav`, `main`, `section`, `footer`), un solo `h1`, jerarquía de títulos correcta.

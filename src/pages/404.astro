@@ -1,0 +1,29 @@
+---
+// Served by the host with a real 404 status for any unknown URL (Vercel uses dist/404.html).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import { getContent, pagePath } from '../data/content';
+
+const c = getContent('es');
+const en = getContent('en');
+const nf = c.notFound;
+---
+
+<BaseLayout title={nf.metaTitle} description={nf.metaDescription} noindex>
+  <Section id="no-encontrada" tone="dark" labelledBy="no-encontrada-title" class="min-h-[70vh] pt-36">
+    <p class="text-sm font-semibold tracking-widest text-accent-light">404</p>
+    <h1 id="no-encontrada-title" class="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-5xl">{nf.title}</h1>
+    <p class="mt-4 max-w-xl text-lg text-muted-dark">{nf.text}</p>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a
+        href={pagePath('es', 'home')}
+        class="inline-flex min-h-12 items-center rounded-full btn-primary px-7 font-semibold text-white"
+      >
+        {nf.back}
+      </a>
+      <a href={pagePath('en', 'home')} lang="en" class="inline-flex min-h-11 items-center text-accent-light underline underline-offset-4 hover:text-white">
+        {en.notFound.back} (English)
+      </a>
+    </div>
+  </Section>
+</BaseLayout>

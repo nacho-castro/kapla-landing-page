@@ -3,33 +3,76 @@ import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Navbar from '../components/Navbar.astro';
+import { getImage } from 'astro:assets';
 import { getContent, languages, pagePath, type PageName } from '../data/content';
 import { site, socialLinks } from '../data/site';
+import { absoluteUrl, pageUrls } from '../utils/urls';
+import logoIcon from '../assets/kapla-icon-1024.png';
 
 interface Props {
   title?: string;
   description?: string;
   /** Which page this is, so the language switch and hreflang point to its twin in the other language. */
   page?: PageName;
+  /** Error pages: no canonical/hreflang, and kept out of search results. */
+  noindex?: boolean;
 }
 
-// Absolute URLs come from `site` in astro.config.mjs.
+// Absolute URLs come from `site` in astro.config.mjs, through src/utils/urls.ts.
 const c = getContent(Astro.currentLocale);
-const { title = c.meta.title, description = c.meta.description, page = 'home' } = Astro.props;
+const { title = c.meta.title, description = c.meta.description, page = 'home', noindex = false } = Astro.props;
 const lang = c.lang;
 const alternates = { es: pagePath('es', page), en: pagePath('en', page) };
-const alternateUrls = { es: new URL(alternates.es, Astro.site).href, en: new URL(alternates.en, Astro.site).href };
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = site.ogImage ? new URL(site.ogImage, Astro.site).href : null;
+const urls = pageUrls(lang, page, Astro.site);
+const homeUrl = absoluteUrl('/', Astro.site);
+const ogImageUrl = site.ogImage ? absoluteUrl(site.ogImage, Astro.site) : null;
+const logo = await getImage({ src: logoIcon, width: 512, height: 512, format: 'png' });
+
+// Structured data (JSON-LD), consistent with what the page shows.
+const orgId = `${homeUrl}#organization`;
 const organization = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': orgId,
   name: site.name,
-  url: Astro.site?.href,
+  url: homeUrl,
+  logo: { '@type': 'ImageObject', url: absoluteUrl(logo.src, Astro.site), width: 512, height: 512 },
   description: c.meta.description,
+  areaServed: { '@type': 'Country', name: 'Argentina' },
   ...(site.email ? { email: site.email } : {}),
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: `+${site.whatsapp}`,
+    ...(site.email ? { email: site.email } : {}),
+    areaServed: 'AR',
+    availableLanguage: ['Spanish', 'English'],
+  },
   sameAs: socialLinks.flatMap((social) => (social.href ? [social.href] : [])),
 };
+const website = {
+  '@type': 'WebSite',
+  '@id': `${homeUrl}#website`,
+  name: site.name,
+  url: homeUrl,
+  inLanguage: ['es-AR', 'en'],
+  publisher: { '@id': orgId },
+};
+// FAQPage only on the home pages, and only with the answered questions (the ones visible in production).
+const answeredFaq = c.faq.flatMap((item) => (item.answer ? [{ question: item.question, answer: item.answer }] : []));
+const faqPage =
+  page === 'home' && c.showFaq && answeredFaq.length > 0
+    ? {
+        '@type': 'FAQPage',
+        '@id': `${urls.canonical}#faq`,
+        inLanguage: languages[lang].htmlLang,
+        mainEntity: answeredFaq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      }
+    : null;
+const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, website, ...(faqPage ? [faqPage] : [])] };
 ---
 
 <!doctype html>
@@ -40,17 +83,25 @@ const organization = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="es" href={alternateUrls.es} />
-    <link rel="alternate" hreflang="en" href={alternateUrls.en} />
-    <link rel="alternate" hreflang="x-default" href={alternateUrls.es} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={urls.canonical} />
+          <link rel="alternate" hreflang="es" href={urls.es} />
+          <link rel="alternate" hreflang="en" href={urls.en} />
+          <link rel="alternate" hreflang="x-default" href={urls.xDefault} />
+        </>
+      )
+    }
     <link rel="sitemap" href="/sitemap.xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content={languages[lang].ogLocale} />
     <meta property="og:locale:alternate" content={languages[lang === 'es' ? 'en' : 'es'].ogLocale} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={urls.canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {
@@ -64,12 +115,16 @@ const organization = {
       )
     }
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImageUrl && <meta name="twitter:image:alt" content={c.meta.ogImageAlt} />}
 
     <link rel="preload" href="/fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#00072d" />
-    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="bg-white text-ink antialiased">
     <a

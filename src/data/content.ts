@@ -5,7 +5,7 @@ import { projectBase, site, type Project, type ProjectBase } from './site';
 export type Lang = 'es' | 'en';
 
 export const languages: Record<Lang, { code: string; name: string; htmlLang: string; ogLocale: string }> = {
-  es: { code: 'ES', name: 'Español', htmlLang: 'es', ogLocale: 'es_AR' },
+  es: { code: 'ES', name: 'Español', htmlLang: 'es-AR', ogLocale: 'es_AR' },
   en: { code: 'EN', name: 'English', htmlLang: 'en', ogLocale: 'en_US' },
 };
 
@@ -17,7 +17,7 @@ export function langOf(locale: string | undefined): Lang {
 export type PageName = 'home' | 'privacy' | 'projects' | 'about';
 
 const pagePaths: Record<PageName, Record<Lang, string>> = {
-  home: { es: '/', en: '/en/' },
+  home: { es: '/', en: '/en' },
   privacy: { es: '/privacidad', en: '/en/privacy' },
   projects: { es: '/proyectos', en: '/en/projects' },
   about: { es: '/nosotros', en: '/en/about' },
@@ -105,6 +105,7 @@ export interface Content {
   contact: { intro: string; whatsappLabel: string; emailLabel: string };
   pages: Record<'projects' | 'about', { metaTitle: string; metaDescription: string }>;
   privacy: PrivacyContent;
+  notFound: { metaTitle: string; metaDescription: string; title: string; text: string; back: string };
   showFounder: boolean;
   showFaq: boolean;
 }
@@ -323,6 +324,13 @@ const es: Content = {
       metaTitle: 'Nosotros | KAPLA',
       metaDescription: 'Quiénes somos en KAPLA y cómo ayudamos a las PyMEs a automatizar su trabajo con inteligencia artificial.',
     },
+  },
+  notFound: {
+    metaTitle: 'Página no encontrada | KAPLA',
+    metaDescription: 'La página que buscás no existe o cambió de dirección.',
+    title: 'No encontramos esta página',
+    text: 'Puede que el enlace esté mal escrito o que la página ya no exista.',
+    back: 'Volver al inicio',
   },
   privacy: {
     metaTitle: 'Aviso de privacidad | KAPLA',
@@ -547,6 +555,13 @@ const en: Content = {
       metaTitle: 'About us | KAPLA',
       metaDescription: 'Who we are at KAPLA and how we help small businesses automate their work with artificial intelligence.',
     },
+  },
+  notFound: {
+    metaTitle: 'Page not found | KAPLA',
+    metaDescription: 'The page you are looking for does not exist or has moved.',
+    title: 'We could not find this page',
+    text: 'The link may be mistyped, or the page may no longer exist.',
+    back: 'Back to home',
   },
   privacy: {
     metaTitle: 'Privacy notice | KAPLA',
