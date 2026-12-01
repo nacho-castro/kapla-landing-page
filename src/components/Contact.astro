@@ -1,5 +1,5 @@
 ---
-import Glow from './Glow.astro';
+// Closing call to action: title with a lilac highlight, one line, WhatsApp (primary) and email (secondary).
 import Icon from './Icon.astro';
 import Section from './Section.astro';
 import TodoContent from './TodoContent.astro';
@@ -8,37 +8,43 @@ import { site } from '../data/site';
 import { externalAttrs } from '../utils/links';
 
 const c = getContent(Astro.currentLocale);
-const { id, title } = c.sections.contact;
+const { id, title, highlight } = c.sections.contact;
 const { contact } = c;
 const cta = { ...c.hero.primary, label: contact.whatsappLabel };
+const hasHighlight = Boolean(highlight && title.includes(highlight));
+const [before = title, after = ''] = hasHighlight && highlight ? title.split(highlight) : [title];
 ---
 
 <Section id={id} tone="dark" labelledBy={`${id}-title`}>
-  <Glow slot="background" variant="b" />
-  <div data-reveal class="max-w-2xl">
-    <h2 id={`${id}-title`} class="text-3xl font-semibold tracking-tight text-balance md:text-5xl">{title}</h2>
-    <p class="mt-4 text-lg text-muted-dark">{contact.intro}</p>
-    <a
-      href={cta.href}
-      {...externalAttrs(cta, c.ui.newTab)}
-      class="mt-8 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full btn-primary px-8 text-lg font-semibold text-white sm:w-auto"
-    >
-      <Icon name="whatsapp" class="size-6" />
-      {cta.label}
-    </a>
-    <p class="mt-6">
+  <div
+    slot="background"
+    aria-hidden="true"
+    class="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[28rem] w-[44rem] max-w-[140%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-violet)_38%,transparent),transparent)]"
+  >
+  </div>
+  <div data-reveal class="mx-auto max-w-2xl text-center">
+    <h2 id={`${id}-title`} class="text-4xl font-semibold tracking-tight text-balance text-white md:text-5xl">
+      {before}{hasHighlight && <span class="text-glow">{highlight}</span>}{after}
+    </h2>
+    <p class="mx-auto mt-5 max-w-xl text-lg text-muted-dark">{contact.intro}</p>
+    <div class="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+      <a
+        href={cta.href}
+        {...externalAttrs(cta, c.ui.newTab)}
+        class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full btn-primary px-6 font-semibold text-white"
+      >
+        <Icon name="whatsapp" class="size-5" />
+        {cta.label}
+      </a>
       {
         site.email ? (
-          <a
-            href={`mailto:${site.email}`}
-            class="inline-flex min-h-11 items-center text-accent-light underline underline-offset-4 hover:text-white"
-          >
-            {contact.emailLabel}: {site.email}
+          <a href={`mailto:${site.email}`} class="inline-flex min-h-12 items-center justify-center rounded-full btn-outline px-6 font-semibold break-all">
+            {site.email}
           </a>
         ) : (
           <TodoContent tone="dark">{c.ui.emailTodo}</TodoContent>
         )
       }
-    </p>
+    </div>
   </div>
 </Section>

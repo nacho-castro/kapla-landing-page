@@ -1,13 +1,15 @@
 ---
-// Shared wrapper: anchor id, background tone (white, light gray or dark) and content width.
+// Shared wrapper: anchor id, background tone and content width.
+// `band` paints a dark section with the navy band (Services, Projects, FAQ on the home).
 interface Props {
   id: string;
   tone: 'light' | 'surface' | 'dark';
+  band?: boolean;
   labelledBy?: string;
   class?: string;
 }
 
-const { id, tone, labelledBy, class: className = '' } = Astro.props;
+const { id, tone, band = false, labelledBy, class: className = '' } = Astro.props;
 ---
 
 <section
@@ -16,7 +18,7 @@ const { id, tone, labelledBy, class: className = '' } = Astro.props;
   aria-labelledby={labelledBy}
   class:list={[
     'relative isolate overflow-hidden py-section',
-    tone === 'dark' ? 'bg-ink text-white' : tone === 'surface' ? 'bg-surface text-ink' : 'bg-white text-ink',
+    tone === 'dark' ? (band ? 'bg-navy text-white' : 'bg-ink text-white') : tone === 'surface' ? 'bg-surface text-ink' : 'bg-white text-ink',
     className,
   ]}
 >

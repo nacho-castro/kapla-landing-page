@@ -1,0 +1,56 @@
+---
+// "Nosotros" on the home: founder photo, title with a lilac highlight, short text, name and role.
+// The full story (Por qué KAPLA + founder bio) stays on its own page, /nosotros.
+import { Image } from 'astro:assets';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import TodoContent from './TodoContent.astro';
+import { getContent } from '../data/content';
+import { founderPhoto } from '../data/site';
+
+const c = getContent(Astro.currentLocale);
+const { id, title, heading = title, highlight, subtitle } = c.sections.about;
+const { founder } = c;
+const initials = founder.name
+  .split(' ')
+  .map((part) => part[0] ?? '')
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+---
+
+<Section id={id} tone="dark" labelledBy={`${id}-title`}>
+  <div class="grid items-center gap-10 md:grid-cols-[17rem_1fr] md:gap-14 lg:grid-cols-[18rem_1fr]">
+    <div data-reveal class="mx-auto w-full max-w-60 md:mx-0 md:max-w-72">
+      {
+        founderPhoto ? (
+          <Image
+            src={founderPhoto}
+            alt={c.ui.founderAlt(founder.name)}
+            widths={[288, 432, 576]}
+            sizes="288px"
+            class="aspect-[4/5] w-full rounded-3xl border border-white/10 object-cover object-top"
+          />
+        ) : (
+          <div class="flex aspect-[4/5] w-full items-center justify-center rounded-3xl border border-white/10 bg-navy p-6">
+            {/* TODO-CONTENIDO: founder photo (src/assets/founder.jpg). */}
+            <TodoContent tone="dark">foto de {founder.name} (src/assets/founder.jpg).</TodoContent>
+          </div>
+        )
+      }
+    </div>
+    <div data-reveal>
+      <SectionHeading id={`${id}-title`} kicker={title} heading={heading} highlight={highlight} />
+      {subtitle && <p class="mt-5 max-w-xl text-lg text-muted-dark">{subtitle}</p>}
+      <div class="mt-8 flex items-center gap-4">
+        <span aria-hidden="true" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-soft text-sm font-semibold text-ink">
+          {initials}
+        </span>
+        <div>
+          <p class="font-semibold text-white">{founder.name}</p>
+          <p class="text-sm text-muted-dark">{founder.role}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>

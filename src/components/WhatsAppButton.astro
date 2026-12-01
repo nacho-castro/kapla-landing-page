@@ -1,5 +1,5 @@
 ---
-// Small floating WhatsApp link, available on every page.
+// Floating WhatsApp link with the full WhatsApp logo (bubble + handset), available on every page.
 import Icon from './Icon.astro';
 import { getContent } from '../data/content';
 
@@ -11,7 +11,7 @@ const c = getContent(Astro.currentLocale);
   target="_blank"
   rel="noopener noreferrer"
   aria-label={`${c.ui.whatsappFloat} (${c.ui.newTab})`}
-  class="fixed right-4 bottom-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-ink shadow-md hover:brightness-95 md:right-6 md:bottom-6"
+  class="fixed right-4 bottom-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-ink shadow-lg shadow-black/40 ring-1 ring-white/20 transition hover:scale-105 hover:brightness-105 md:right-6 md:bottom-6 motion-reduce:transition-none motion-reduce:hover:scale-100"
 >
-  <Icon name="whatsapp" class="size-7" />
+  <Icon name="whatsapp" class="size-8" />
 </a>

@@ -13,7 +13,10 @@
  *   soft        on ink      15.1:1   on navy     13.1:1
  *   accent-light on ink      7.8:1   on navy      6.7:1
  *   muted-dark  on ink       9.2:1   on navy      8.0:1
- *   lilac       on ink       5.9:1   on navy 5.1:1 (rotating hero phrase)
+ *   lilac       on ink       5.9:1   on navy 5.1:1 (rotating hero phrase, title highlights)
+ *   sun         on ink      18.2:1   (hero title lead)
+ *   soft        on navy     13.1:1   white on navy 17.0:1 (navy bands: Services, Projects, FAQ)
+ *   ink         on lilac     5.9:1   (service icon on hover, flow checks, founder initials on soft 15.1:1)
  *   white       on violet    8.4:1   white on violet-deep 11.2:1 (audit buttons in navbar and hero)
  *   white       on btn-primary lightest stop #8a3be0  5.6:1 (all WhatsApp action buttons)
  *   ink         on whatsapp  9.9:1   (white on whatsapp is 2.0:1 -> never)
@@ -110,15 +113,39 @@
   }
 }
 
-/* Floating navbar surface: dark, translucent, always readable over any section. */
-@utility nav-pill {
-  background-color: color-mix(in srgb, var(--color-ink) 95%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-ink) 28%, transparent);
-  @supports (backdrop-filter: blur(1px)) {
-    background-color: color-mix(in srgb, var(--color-ink) 90%, transparent);
-    backdrop-filter: blur(14px);
+/* Secondary action: outlined pill on the dark background. */
+@utility btn-outline {
+  color: var(--color-soft);
+  border: 1px solid color-mix(in srgb, var(--color-soft) 30%, transparent);
+  background-color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+  &:hover {
+    color: var(--color-white);
+    border-color: color-mix(in srgb, var(--color-soft) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-white) 8%, transparent);
   }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Small uppercase label above section titles. */
+@utility kicker {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent-light);
+}
+
+/* Lilac highlight inside titles, with a soft violet glow. */
+@utility text-glow {
+  color: var(--color-lilac);
+  text-shadow: 0 0 32px color-mix(in srgb, var(--color-violet) 80%, transparent);
 }
 
 @keyframes nav-drop {
@@ -139,14 +166,15 @@
   display: none;
 }
 .no-js [data-panel][hidden] {
-  display: grid;
+  /* !important: Tailwind preflight hides [hidden] with !important. */
+  display: grid !important;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--color-white);
+    color: var(--color-white);
+    background-color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -162,7 +190,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus-ring, var(--color-brand));
+    outline: 3px solid var(--focus-ring, var(--color-accent-light));
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -178,6 +206,9 @@
 }
 [data-shot] {
   transition: opacity 400ms ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 [data-shot]:not([data-active]) {
   opacity: 0;
@@ -187,7 +218,7 @@
   display: none;
 }
 
-/* Background decoration for dark sections: soft glows, a dot grid and an "automation network". */
+/* Background decoration for dark sections: soft glows and a dot grid. */
 .blob {
   position: absolute;
   border-radius: 9999px;
@@ -207,34 +238,6 @@
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse 75% 65% at 65% 45%, #000, transparent 78%);
 }
-/* Static dashes on purpose: animating stroke-dashoffset repaints the whole graph every frame (TBT 1.5 s on mobile). */
-.net-line {
-  stroke: var(--color-accent-light);
-  stroke-opacity: 0.4;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-dasharray: 2 8;
-}
-.net-node {
-  fill: var(--color-navy);
-  stroke: var(--color-accent-light);
-  stroke-width: 1.5;
-}
-.net-hub {
-  fill: var(--color-accent);
-  stroke: var(--color-soft);
-  stroke-opacity: 0.6;
-  stroke-width: 1.5;
-}
-.net-pulse {
-  fill: none;
-  stroke: var(--color-accent-light);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-}
-
 @keyframes blob-a {
   to {
     transform: translate3d(5rem, 3rem, 0) scale(1.15);
@@ -243,26 +246,6 @@
 @keyframes blob-b {
   to {
     transform: translate3d(-4rem, -4rem, 0) scale(0.9);
-  }
-}
-@keyframes net-pulse {
-  0% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(3);
-  }
-}
-@keyframes net-float {
-  50% {
-    transform: translateY(-0.75rem);
-  }
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.35;
   }
 }
 @keyframes rise {
@@ -278,15 +261,6 @@
   }
   .blob-b {
     animation: blob-b 28s ease-in-out infinite alternate;
-  }
-  .net-pulse {
-    animation: net-pulse 3.4s ease-out infinite;
-  }
-  .net-float {
-    animation: net-float 9s ease-in-out infinite;
-  }
-  .net-node {
-    animation: twinkle 4s ease-in-out infinite;
   }
   .hero-in {
     animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -321,25 +295,20 @@
 
 /* Hero title: the last word rotates (CSS only). Without motion the first word stays, matching the plain title. */
 .rotator {
-  display: inline-grid;
-  vertical-align: bottom;
+  display: grid;
   overflow: hidden;
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
 }
 .rotator-word {
   grid-area: 1 / 1;
-  text-align: center;
+  text-align: start;
   opacity: 0;
   color: var(--color-lilac);
   text-shadow: 0 0 32px color-mix(in srgb, var(--color-violet) 80%, transparent);
 }
 .rotator-word:first-child {
   opacity: 1;
-}
-.pulse-word {
-  display: inline-block;
-  margin-inline: 0.1em 0.04em;
 }
 .no-js [data-controls] {
   display: none;
@@ -362,13 +331,6 @@
     opacity: 0;
     transform: translateY(-75%);
     filter: blur(8px);
-  }
-}
-@keyframes word-pulse {
-  50% {
-    transform: scale(1.08);
-    color: var(--color-white);
-    text-shadow: 0 0 24px color-mix(in srgb, var(--color-accent-light) 70%, transparent);
   }
 }
 @keyframes slide-next {
@@ -400,9 +362,6 @@
   .rotator-word:nth-child(5) {
     animation-delay: 9.6s;
   }
-  .pulse-word {
-    animation: word-pulse 2.8s ease-in-out infinite;
-  }
   [data-panel][data-enter='next'] {
     animation: slide-next 450ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -411,12 +370,96 @@
   }
 }
 
+/*
+ * Hero automation card: the three steps get their check one after another, stay checked, then restart.
+ * Without motion every step is shown checked.
+ */
+@keyframes flow-check-1 {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  17%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes flow-check-2 {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  35%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes flow-check-3 {
+  0%,
+  48% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  53%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes flow-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-check {
+    animation: flow-check-1 7s ease-in-out infinite both;
+  }
+  .flow-step:nth-child(2) .flow-check {
+    animation-name: flow-check-2;
+  }
+  .flow-step:nth-child(3) .flow-check {
+    animation-name: flow-check-3;
+  }
+  .flow-live {
+    animation: flow-live 1.6s ease-in-out infinite;
+  }
+}
+
+/* FAQ accordion: without JavaScript every answer is shown. */
+.no-js [data-faq-panel][hidden] {
+  /* !important: Tailwind preflight hides [hidden] with !important. */
+  display: block !important;
+}
+.no-js [data-faq-icon] {
+  display: none;
+}
+
 /* Section glows fade out at the top and bottom so consecutive sections read as one continuous background. */
 .glow-fade {
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
 }
 
-/* Section separation: a glowing hairline between sections and a slightly lighter band on every other one. */
+/* Section separation: a glowing hairline at the top of every section after the first. */
 main > section + section::before {
   content: '';
   position: absolute;
@@ -428,7 +471,4 @@ main > section + section::before {
     color-mix(in srgb, var(--color-accent-light) 55%, transparent) 50%,
     transparent
   );
-}
-main > section:nth-of-type(even) {
-  background-color: color-mix(in srgb, var(--color-navy) 55%, var(--color-ink));
 }

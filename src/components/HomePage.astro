@@ -3,17 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Contact from './Contact.astro';
 import FAQ from './FAQ.astro';
 import Hero from './Hero.astro';
+import HomeAbout from './HomeAbout.astro';
 import Process from './Process.astro';
 import ProjectsPreview from './ProjectsPreview.astro';
 import Services from './Services.astro';
 import Testimonials from './Testimonials.astro';
 ---
 
+{/* Order: hero (ink), services (navy), process (ink), projects (navy), about (ink), faq (navy), closing (ink). */}
 <BaseLayout page="home">
   <Hero />
   <Services />
   <Process />
   <ProjectsPreview />
+  <HomeAbout />
+  {/* Only rendered when there are real testimonials (never in production without them). */}
   <Testimonials />
   <FAQ />
   <Contact />

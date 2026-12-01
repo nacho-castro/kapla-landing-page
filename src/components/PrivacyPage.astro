@@ -9,11 +9,11 @@ const p = c.privacy;
 ---
 
 <BaseLayout page="privacy" title={p.metaTitle} description={p.metaDescription}>
-  <article class="mx-auto max-w-2xl px-gutter py-section pt-36">
-    <h1 class="text-3xl font-semibold tracking-tight text-brand md:text-4xl">{p.title}</h1>
-    <p class="mt-2 text-sm text-muted">{p.updatedLabel}: {p.updated}</p>
+  <article data-tone="dark" class="mx-auto max-w-2xl px-gutter py-section pt-36">
+    <h1 class="text-3xl font-semibold tracking-tight text-white md:text-4xl">{p.title}</h1>
+    <p class="mt-2 text-sm text-muted-dark">{p.updatedLabel}: {p.updated}</p>
 
-    <div class="mt-10 space-y-8 text-lg leading-relaxed text-muted [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink">
+    <div class="mt-10 space-y-8 text-lg leading-relaxed text-muted-dark [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-white">
       {
         p.sections.map((section) => (
           <section>
@@ -24,7 +24,7 @@ const p = c.privacy;
                 {section.email && index === 0 && (
                   <>
                     {' '}
-                    <a href={`mailto:${site.email}`} class="text-brand underline underline-offset-4">{site.email}</a>.
+                    <a href={`mailto:${site.email}`} class="text-accent-light underline underline-offset-4 hover:text-white">{site.email}</a>.
                   </>
                 )}
               </p>
@@ -35,7 +35,7 @@ const p = c.privacy;
     </div>
 
     <p class="mt-12">
-      <a href={pagePath(c.lang, 'home')} class="font-semibold text-brand underline underline-offset-4 hover:text-ink">{p.back}</a>
+      <a href={pagePath(c.lang, 'home')} class="font-semibold text-accent-light underline underline-offset-4 hover:text-white">{p.back}</a>
     </p>
   </article>
 </BaseLayout>

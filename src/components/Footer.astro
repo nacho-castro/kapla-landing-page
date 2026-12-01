@@ -9,74 +9,43 @@ const c = getContent(Astro.currentLocale);
 const lang = langOf(Astro.currentLocale);
 const { ui } = c;
 const year = new Date().getFullYear();
-const isDev = import.meta.env.DEV;
+const socials = socialLinks.flatMap((social) => (social.href ? [{ ...social, href: social.href }] : []));
 const pendingSocials = socialLinks.filter((social) => social.href === null);
+const linkClass =
+  'inline-flex min-h-12 items-center gap-2 text-sm text-muted-dark transition-colors hover:text-white motion-reduce:transition-none';
 ---
 
-<footer data-tone="dark" class="border-t border-line-dark bg-ink text-white">
+<footer data-tone="dark" class="bg-ink text-white">
   <div
-    class="mx-auto flex max-w-content flex-col gap-8 px-gutter pt-12 pb-24 md:flex-row md:items-start md:justify-between"
+    class="mx-auto flex max-w-content flex-col items-center gap-4 border-t border-line-dark px-gutter pt-8 pb-28 text-center md:flex-row md:justify-between md:gap-8 md:text-left"
   >
-    <div class="flex flex-col gap-3">
-      <Logo class="h-10 self-start" />
-      {
-        site.email ? (
-          <a href={`mailto:${site.email}`} class="text-sm text-muted-dark hover:text-accent-light">
-            {site.email}
-          </a>
-        ) : (
-          <TodoContent tone="dark">{ui.emailTodo}</TodoContent>
-        )
-      }
-    </div>
+    <a href={pagePath(lang, 'home')} aria-label={ui.homeAria} class="inline-flex min-h-12 items-center">
+      <Logo class="h-6" />
+    </a>
 
-    <div class="flex flex-col gap-4 md:items-end">
+    <ul class="flex flex-wrap items-center justify-center gap-x-5" aria-label={ui.socialLabel}>
       {
-        (isDev || socialLinks.some((social) => social.href)) && (
-      <ul class="flex items-center gap-2" aria-label={ui.socialLabel}>
-        {
-          socialLinks.map((social) =>
-            social.href ? (
-              <li>
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${social.label} (${ui.newTab})`}
-                  class="inline-flex size-11 items-center justify-center rounded-md text-muted-dark hover:text-accent-light"
-                >
-                  <Icon name={social.name} />
-                </a>
-              </li>
-            ) : (
-              isDev && (
-                <li
-                  class="inline-flex size-11 items-center justify-center rounded-md border border-dashed border-muted-dark text-muted-dark"
-                  title={`${social.label}: enlace pendiente`}
-                >
-                  <Icon name={social.name} />
-                  <span class="sr-only">{social.label}: enlace pendiente</span>
-                </li>
-              )
-            ),
-          )
-        }
-      </ul>
-        )
+        socials.map((social) => (
+          <li>
+            <a href={social.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+              <Icon name={social.name} class="size-4" />
+              {social.label}
+              <span class="sr-only">({ui.newTab})</span>
+            </a>
+          </li>
+        ))
       }
-      {
-        pendingSocials.length > 0 && (
-          <TodoContent tone="dark">
-            enlaces de {pendingSocials.map((social) => social.label).join(', ')}.
-          </TodoContent>
-        )
-      }
-      <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-dark">
-        <a href={pagePath(lang, 'privacy')} class="underline underline-offset-4 hover:text-accent-light">
-          {ui.privacyLink}
-        </a>
-        <span>&copy; {year} {site.name}</span>
-      </p>
-    </div>
+      <li>
+        <a href={pagePath(lang, 'privacy')} class={linkClass}>{ui.privacyLink}</a>
+      </li>
+    </ul>
+
+    <p class="text-sm text-muted-dark">&copy; {year} {site.name}</p>
+
+    {
+      pendingSocials.length > 0 && (
+        <TodoContent tone="dark">enlaces de {pendingSocials.map((social) => social.label).join(', ')}.</TodoContent>
+      )
+    }
   </div>
 </footer>

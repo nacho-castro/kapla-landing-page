@@ -21,22 +21,23 @@ Buscá `TODO-CONTENIDO` en el código para ver todos. Resumen:
 
 | Qué | Dónde | Qué hacer |
 |---|---|---|
-| Capturas de proyectos | `src/assets/projects/` | Reemplazar `miclase-desktop.png` y `jorgelina-pmp-desktop.png` por capturas de **página completa** (mismo nombre). Opcional: sumar `miclase-mobile.png` y `jorgelina-pmp-mobile.png` y aparece el botón Computadora/Celular. |
-| Texto del fundador | `src/data/content.ts` > `founder.bio` | Escribir 2 o 3 párrafos en primera persona. Mientras esté vacío, la sección Fundador y su enlace del menú no aparecen. |
-| Foto del fundador | `src/assets/founder.jpg` | Foto cuadrada, de al menos 640 px (jpg, png o webp). |
+| Capturas de proyectos | `src/assets/projects/` | Ya están cargadas. Para cambiarlas, reemplazá el archivo con el mismo nombre (`<id>-desktop-<pantalla>.jpg`, `<id>-celular-<pantalla>.jpg`). La tarjeta de la home usa la primera captura de computadora (`-desktop-hero`). |
+| Texto del fundador | `src/data/content.ts` > `founder.bio` | Texto en primera persona de la página `/nosotros`. Mientras esté vacío, la sección Fundador de esa página no aparece. La sección Nosotros de la home usa `sections.about` (título y texto) y `founder.name` / `founder.role`. |
+| Foto del fundador | `src/assets/founder.jpg` | Ya está cargada. Si la cambiás: foto de al menos 640 px (jpg, png o webp). En la home se recorta vertical (4:5) desde arriba, así que dejá la cara en la parte superior. |
 | Respuestas de FAQ | `src/data/content.ts` > `faq` | Reemplazar los `answer: null` por la respuesta real. No poner precios ni plazos si no son reales. |
 | Alcance de la gestión de redes | `src/data/content.ts` > `services` | Definir qué incluye (plataformas, frecuencia). |
 | Línea de apoyo del hero | `src/data/content.ts` > `hero.support` | Aprobar o cambiar el texto propuesto. |
 | Textos de Servicios | `src/data/content.ts` > `services` | Aprobar o cambiar las descripciones propuestas. |
 | Meta description | `src/data/content.ts` > `meta.description` | Aprobar o cambiar el texto propuesto. |
-| Logo | `src/components/Logo.astro` | Hoy es el texto "KAPLA". |
+| Logo | `src/assets/kapla-logo-white.png` (usado por `src/components/Logo.astro`) | Para cambiarlo, reemplazá ese archivo (versión blanca, fondo transparente). |
 | Opiniones de clientes | `src/data/site.ts` > `testimonials` | Solo opiniones reales y con permiso. Mientras esté vacío, la sección no aparece. |
 | Alcance del Mantenimiento | `src/data/content.ts` > `process.steps` | Confirmar qué incluye. |
+| Tarjeta de flujo del hero | `src/data/content.ts` > `hero.flow` | Es un ejemplo ilustrativo (lo dice debajo). Si querés otro ejemplo, cambiá la consulta y los tres pasos en los dos idiomas. |
 | Revisión legal | `src/pages/privacidad.astro` | Que un abogado revise el aviso de privacidad. |
 
 Para agregar un proyecto nuevo: sumá un bloque en `projectBase` (`src/data/site.ts`), sus textos en español e inglés en `projects` (`src/data/content.ts`) y las capturas en `src/assets/projects/` con el nombre `<id>-desktop-<pantalla>.jpg` y `<id>-celular-<pantalla>.jpg`. No hay que tocar componentes.
 
-**Idiomas:** el sitio está en español (`/`) y en inglés (`/en/`). Todo el texto vive en `src/data/content.ts`, con un bloque `es` y otro `en`: al cambiar un texto, cambialo en los dos. El selector de idioma (banderas de España y EE.UU.) está en el menú y lleva a la misma página en el otro idioma. Las pendientes de la tabla de arriba valen para ambos idiomas.
+**Idiomas:** el sitio está en español (`/`) y en inglés (`/en/`). Todo el texto vive en `src/data/content.ts`, con un bloque `es` y otro `en`: al cambiar un texto, cambialo en los dos. El selector de idioma ("ES · EN") está en el menú y lleva a la misma página en el otro idioma. Las pendientes de la tabla de arriba valen para ambos idiomas.
 
 ## 4. WhatsApp (contacto)
 
@@ -67,9 +68,10 @@ Hoy el sitio **no necesita ninguna**. Si en el futuro se suma alguna, se documen
 1. Subí el proyecto a un repositorio de GitHub.
 2. En https://vercel.com creá una cuenta, elegí "Add New Project" e importá el repositorio. Vercel detecta Astro solo; no cambies nada y tocá "Deploy".
 3. Los headers de seguridad ya están en `vercel.json`; Vercel los aplica solo.
-4. Dominio: en Vercel, Project > Settings > Domains, agregá `kaplatech.com.ar` y `www.kaplatech.com.ar`. Marcá `www` para que redirija al dominio sin www (coincide con la URL canónica).
+4. Dominio: en Vercel, Project > Settings > Domains, agregá `kaplatech.com.ar` y `www.kaplatech.com.ar`. La versión principal es **`www`**: el dominio sin www tiene que redirigir a `www` (así está hoy). Si algún día cambiás eso, cambiá también `SITE_URL` en `astro.config.mjs`, porque el canonical, el sitemap y los datos para Google salen de ahí y tienen que coincidir con la versión que carga.
 5. En tu proveedor del dominio (NIC Argentina o donde lo tengas), configurá los DNS que te indica Vercel (registro A para el dominio y CNAME para `www`). Puede tardar hasta 24 horas.
-6. Verificá que `https://kaplatech.com.ar` cargue con candado (HTTPS).
+6. Verificá que `https://www.kaplatech.com.ar` cargue con candado (HTTPS) y que `kaplatech.com.ar` te lleve ahí.
+7. Las URLs no terminan en `/` (por ejemplo `/nosotros`, no `/nosotros/`). Si alguien entra con la barra, Vercel redirige solo.
 
 ## 8. Checklist antes de lanzar
 
@@ -84,6 +86,14 @@ Hoy el sitio **no necesita ninguna**. Si en el futuro se suma alguna, se documen
 - [ ] Probá el enlace en WhatsApp y LinkedIn: tiene que verse la imagen de KAPLA (`public/og-image.png`). Si cambiás la imagen, WhatsApp puede tardar en actualizarla.
 - [ ] Aviso de privacidad revisado.
 - [ ] Verificaste la licencia de General Sans en https://www.fontshare.com/terms.
+
+## 8 bis. Google Search Console
+
+1. En https://search.google.com/search-console usá la propiedad de dominio `kaplatech.com.ar` (o la de prefijo `https://www.kaplatech.com.ar/`). El archivo `public/google853d7286cd2d0d94.html` es la verificación: no lo borres.
+2. **Sitemaps**: enviá `https://www.kaplatech.com.ar/sitemap.xml`. Si había uno viejo sin www, eliminalo de la lista.
+3. **Inspección de URLs**: pegá `https://www.kaplatech.com.ar/`, tocá "Probar URL publicada" y fijate que "Canónica declarada por el usuario" sea esa misma URL. Después, "Solicitar indexación". Repetí con `/en`, `/proyectos` y `/nosotros`.
+4. **Indexación de páginas**: en el aviso "Página alternativa con etiqueta canónica adecuada", tocá "Validar corrección". Google tarda de días a un par de semanas.
+5. Es normal que aparezcan las URLs sin www, con `http` o con barra final como "Página con redirección": no es un error.
 
 ## 9. Problemas comunes
 

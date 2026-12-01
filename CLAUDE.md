@@ -22,7 +22,7 @@ Menos secciones y más claras. No agregar nada fuera del alcance.
 
 ## Stack [DECISIÓN]
 - **Astro** (salida 100% estática) + **Tailwind CSS** + TypeScript estricto.
-- JavaScript mínimo: solo para el menú móvil, las pestañas de proyectos y el resaltado de sección activa. Sin frameworks de UI (React, Vue) salvo que lo apruebe.
+- JavaScript mínimo: solo para el menú móvil y el fondo del header al bajar, el acordeón de FAQ, las pestañas de proyectos y el resaltado de sección activa. Sin frameworks de UI (React, Vue) salvo que lo apruebe.
 - Fuente: **General Sans** (Fontshare), una sola familia, **autoalojada** en `public/fonts/` (Regular, Medium, Semibold; precarga del archivo principal; sin pedir fuentes a servidores externos).
 - Íconos de interfaz: **SVG inline** (estilo de trazo uniforme). Íconos de redes (Instagram, LinkedIn, TikTok): SVG inline.
 - Imágenes: formatos modernos (WebP/AVIF), con `width` y `height`, `loading="lazy"` excepto la del hero. Usar el componente de imágenes de Astro.
@@ -39,21 +39,21 @@ Menos secciones y más claras. No agregar nada fuera del alcance.
 ## Idioma y tono
 - Español, tono **cercano y directo, con voseo argentino** ("Escribinos", "Probá") [DECISIÓN].
 - Frases cortas, sin jerga técnica, sin promesas exageradas ni superlativos vacíos.
-- Texto del código y commits en inglés. El sitio tiene **dos idiomas**: español (`/`, `<html lang="es-AR">`, voseo) e inglés (`/en/`). Todo el texto traducible está en `src/data/content.ts` (bloques `es` y `en`, siempre sincronizados); los datos neutros en `src/data/site.ts`. Selector de idioma con banderas de España y EE.UU. en el navbar.
+- Texto del código y commits en inglés. El sitio tiene **dos idiomas**: español (`/`, `<html lang="es-AR">`, voseo) e inglés (`/en/`). Todo el texto traducible está en `src/data/content.ts` (bloques `es` y `en`, siempre sincronizados); los datos neutros en `src/data/site.ts`. Selector de idioma "ES · EN" (texto) en el navbar.
 - **Sin emojis** en ningún lado: ni en la página, ni en el código, ni en los commits.
 
-## Estructura de la página (una sola página con anclas)
-1. **Navbar**: **píldora flotante** (no barra fija horizontal). Móvil: píldora a casi todo el ancho con logo y hamburguesa; el menú se despliega como panel debajo. Escritorio: logo a la izquierda, píldora centrada con *Servicios*, *Proyectos*, *Nosotros*, *FAQ* y botón destacado **"Auditoría gratis"** (WhatsApp) a la derecha. Fondo oscuro semitransparente con blur, siempre legible. Se permite la animación de entrada (caída desde arriba, una vez, solo CSS) y el resaltado de la sección activa (IntersectionObserver, JS inline mínimo, `aria-current`).
-2. **Home (hero)**: "Automatizamos tus sistemas." + subtítulo + una línea de apoyo, y dos botones: principal ("Quiero una auditoría", WhatsApp) y secundario ("Ver trabajo", `#proyectos`).
-3. **Servicios** (`#servicios`): 4 tarjetas (Automatización con IA, Páginas web, CRM a medida, Gestión de redes). Sin precios.
-4. **Proyectos** (`#proyectos`, antes "Trabajo"): selector tipo pestañas (MiClase, Jorgelina PMP, más a futuro) con captura de página completa dentro de un marco tipo navegador con scroll propio. Sin iframes. Datos en `site.ts`.
-5. **Por qué KAPLA**: texto "Somos KAPLA." y CTA a WhatsApp.
-6. **Proceso**: 4 pasos numerados.
-7. **Fundador** (`#fundador`): foto, nombre, cargo y texto corto en primera persona.
-8. **Opiniones**: solo se muestra si hay testimonios reales.
-9. **FAQ** (`#faq`): acordeón nativo `<details>/<summary>`, sin JS.
-10. **Contacto** (`#contacto`): título, una línea, botón verde "Escribinos por WhatsApp" y email como enlace secundario.
-11. **Footer**: logo, email, redes (Instagram, LinkedIn, TikTok) con íconos, aviso de privacidad y © año. Botón flotante de WhatsApp en toda la página.
+## Estructura de la home (una sola página con anclas) [DECISIÓN: diseño de "Kapla Design System.pdf"]
+Fondos: `ink` y bandas `navy` alternadas a mano (prop `band` de `Section`), con una línea luminosa arriba de cada sección. Encabezados de sección: etiqueta chica (`kicker`) + título (`SectionHeading`).
+1. **Header**: barra a todo el ancho, transparente sobre el hero; al bajar (o con el menú móvil abierto) aparece fondo `ink` translúcido con blur. Logo a la izquierda; *Servicios*, *Proceso*, *Proyectos*, *Nosotros*, *FAQ* (anclas de la home), "ES · EN" y botón **"Auditoría gratis"** (WhatsApp). Móvil: logo, ES · EN y hamburguesa; panel debajo. Animación de entrada (solo CSS) y sección activa con `aria-current` (IntersectionObserver).
+2. **Hero** (ink): píldora "Automatización e IA para PyMEs en Argentina", "Automatizamos" (`sun`) + palabra rotante (`lilac`, 12 s), subtítulo, línea de apoyo, botones "Quiero una auditoría" (WhatsApp) y "Ver trabajo" (`#proyectos`), tres beneficios con check. A la derecha, tarjeta de flujo ilustrativa (`HeroFlow`, solo CSS). Fondo: luces difusas + grilla de puntos.
+3. **Servicios** (`#servicios`, navy): 4 tarjetas (Automatización con IA, Páginas web, CRM a medida, Gestión de redes). Sin precios.
+4. **Proceso** (`#proceso`, ink): 4 pasos 01–04 con barrita lilac.
+5. **Proyectos** (`#proyectos`, navy): una tarjeta por proyecto (captura real, etiqueta, resumen, "Ver en vivo →") y "Ver todos los proyectos →" a `/proyectos` (pestañas y capturas completas). Datos en `site.ts` / `content.ts`.
+6. **Nosotros** (`#nosotros`, ink): foto del fundador, título con resaltado lilac, texto, nombre y cargo. La historia completa (Por qué KAPLA + Fundador) está en `/nosotros`.
+7. **Opiniones**: solo se muestra si hay testimonios reales.
+8. **FAQ** (`#faq`, navy): acordeón con `button` + `aria-expanded` + `aria-controls`, la primera abierta; sin JS se ven todas las respuestas.
+9. **Cierre / Contacto** (`#contacto`, ink): "Pedí tu auditoría gratis", una línea, botón de WhatsApp y botón con el email.
+10. **Footer**: logo, redes (Instagram, LinkedIn, TikTok), aviso de privacidad y © año. Botón flotante de WhatsApp (logo completo) en todo el sitio.
 
 ## Reglas de contenido (honestidad)
 - **Nunca inventar** testimonios, métricas, clientes, logos, casos ni números de usuarios.
@@ -116,7 +116,7 @@ banners de cookies, panel de administración, formulario de contacto, Calendly, 
 
 ## Estructura
 - `src/pages/index.astro`: la página
-- `src/components/`: Navbar, Hero, Services, Projects, Why, Process, Founder, FAQ, Contact, Footer
+- `src/components/`: Navbar, Hero (+ HeroFlow, HeroBackground), Services, Process, ProjectsPreview, HomeAbout, FAQ, Contact, Footer; páginas aparte: Projects, Why, Founder
 - `src/content/` o `src/data/`: textos y datos editables
 - `src/styles/`: tokens y estilos globales
 - `public/`: favicon, imágenes de Open Graph, `robots.txt`

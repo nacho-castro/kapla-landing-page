@@ -14,110 +14,109 @@ const { alternates } = Astro.props;
 const c = getContent(Astro.currentLocale);
 const lang = langOf(Astro.currentLocale);
 const { nav, navCta, ui } = c;
-// Links to another page (no #hash) are marked current by the path; section links are handled by the script below.
-const trimSlash = (path: string) => path.replace(/\/+$/, '') || '/';
-const currentPath = trimSlash(Astro.url.pathname);
-const pageCurrent = (href: string) => (!href.includes('#') && trimSlash(href) === currentPath ? 'page' : undefined);
 ---
 
-<header class="nav-drop fixed inset-x-0 top-3 z-50 px-3 lg:top-4 lg:px-gutter" data-tone="dark">
-  <nav
-    aria-label={ui.mainNav}
-    class="mx-auto max-w-content lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4"
+{/*
+  Full-width header: transparent over the hero; a dark translucent background fades in once the page
+  scrolls or the mobile menu opens (data-solid, set by the script below).
+*/}
+<header id="site-header" class="group nav-drop fixed inset-x-0 top-0 z-50" data-tone="dark">
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 border-b border-white/10 bg-ink/85 opacity-0 backdrop-blur-md transition-opacity duration-300 group-data-solid:opacity-100 motion-reduce:transition-none"
   >
-    <div class="nav-pill flex h-14 items-center justify-between rounded-full pr-1.5 pl-5 lg:contents">
-      <a
-        href={pagePath(lang, 'home')}
-        class="text-white lg:nav-pill lg:inline-flex lg:h-12 lg:items-center lg:justify-self-start lg:rounded-full lg:px-5"
-        aria-label={ui.homeAria}
-      >
-        <Logo class="h-9" />
-      </a>
+  </div>
+  <nav aria-label={ui.mainNav} class="mx-auto flex h-16 max-w-content items-center justify-between gap-4 px-gutter lg:h-20">
+    <a href={pagePath(lang, 'home')} class="inline-flex min-h-12 items-center text-white" aria-label={ui.homeAria}>
+      <Logo class="h-7 lg:h-8" />
+    </a>
 
-      <ul
-        id="nav-links"
-        class="relative hidden items-center gap-1 rounded-full p-1 lg:nav-pill lg:flex"
-      >
-        <li id="nav-indicator" aria-hidden="true" class="absolute top-1 left-0 h-[calc(100%-0.5rem)] w-0 rounded-full bg-soft opacity-0 transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none"></li>
-        {
-          nav.map((link) => (
-            <li class="relative">
-              <a
-                href={link.href}
-                aria-current={pageCurrent(link.href)}
-                class="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium text-soft transition-colors hover:text-white aria-[current=true]:text-ink aria-[current=page]:text-ink motion-reduce:transition-none"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-
-      <div class="hidden items-center gap-2 lg:flex lg:justify-self-end">
-        <LanguageSwitch lang={lang} alternates={alternates} label={ui.languageLabel} />
-        <a
-          href={navCta.href}
-          {...externalAttrs(navCta, ui.newTab)}
-          class="inline-flex min-h-12 items-center rounded-full btn-primary px-4 whitespace-nowrap xl:px-5 text-sm font-semibold text-white"
-        >
-          {navCta.label}
-        </a>
-      </div>
-
-      <div class="flex items-center gap-1 lg:hidden">
-        <LanguageSwitch lang={lang} alternates={alternates} label={ui.languageLabel} />
-        <button
-          type="button"
-          id="menu-toggle"
-          class="group inline-flex size-11 items-center justify-center rounded-full text-white"
-          aria-expanded="false"
-          aria-controls="mobile-menu"
-          aria-label={ui.menuToggle}
-        >
-          <Icon name="menu" class="size-6 group-aria-expanded:hidden" />
-          <Icon name="close" class="hidden size-6 group-aria-expanded:block" />
-        </button>
-      </div>
-    </div>
-
-    <div id="mobile-menu" class="nav-pill mt-2 rounded-3xl p-3 lg:hidden" hidden>
-      <ul class="flex flex-col gap-1">
+    <div class="hidden items-center gap-6 lg:flex xl:gap-8">
+      <ul class="flex items-center gap-1 xl:gap-3">
         {
           nav.map((link) => (
             <li>
               <a
                 href={link.href}
-                aria-current={pageCurrent(link.href)}
-                class="flex min-h-11 items-center rounded-full px-4 text-base font-medium text-soft hover:text-white aria-[current=true]:bg-soft aria-[current=true]:text-ink aria-[current=page]:bg-soft aria-[current=page]:text-ink"
+                class="relative inline-flex min-h-12 items-center px-2 text-[0.9375rem] font-medium text-soft transition-colors after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-lilac after:transition-transform hover:text-white aria-[current=true]:text-white aria-[current=true]:after:scale-x-100 motion-reduce:transition-none motion-reduce:after:transition-none"
               >
                 {link.label}
               </a>
             </li>
           ))
         }
-        <li class="pt-2">
-          <a
-            href={navCta.href}
-            {...externalAttrs(navCta, ui.newTab)}
-            class="flex min-h-12 items-center justify-center rounded-full btn-primary px-4 text-base font-semibold text-white"
-          >
-            {navCta.label}
-          </a>
-        </li>
       </ul>
+      <LanguageSwitch lang={lang} alternates={alternates} label={ui.languageLabel} />
+      <a
+        href={navCta.href}
+        {...externalAttrs(navCta, ui.newTab)}
+        class="inline-flex min-h-12 items-center rounded-full btn-primary px-5 text-sm font-semibold whitespace-nowrap text-white"
+      >
+        {navCta.label}
+      </a>
+    </div>
+
+    <div class="flex items-center gap-1 lg:hidden">
+      <LanguageSwitch lang={lang} alternates={alternates} label={ui.languageLabel} />
+      <button
+        type="button"
+        id="menu-toggle"
+        class="group/toggle inline-flex size-12 items-center justify-center rounded-full text-white"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={ui.menuToggle}
+      >
+        <Icon name="menu" class="size-6 group-aria-expanded/toggle:hidden" />
+        <Icon name="close" class="hidden size-6 group-aria-expanded/toggle:block" />
+      </button>
     </div>
   </nav>
+
+  <div id="mobile-menu" class="mx-3 rounded-3xl border border-white/10 bg-navy p-3 shadow-2xl shadow-black/40 lg:hidden" hidden>
+    <ul class="flex flex-col gap-1">
+      {
+        nav.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="flex min-h-12 items-center rounded-2xl px-4 text-base font-medium text-soft hover:bg-white/5 hover:text-white aria-[current=true]:bg-white/10 aria-[current=true]:text-white"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-2">
+        <a
+          href={navCta.href}
+          {...externalAttrs(navCta, ui.newTab)}
+          class="flex min-h-12 items-center justify-center gap-2 rounded-full btn-primary px-4 text-base font-semibold text-white"
+        >
+          <Icon name="whatsapp" class="size-5" />
+          {navCta.label}
+        </a>
+      </li>
+    </ul>
+  </div>
 </header>
 
 <script>
+  const header = document.getElementById('site-header');
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
+
+  // Solid background once the page has scrolled or while the mobile menu is open.
+  const updateSolid = () => {
+    header?.toggleAttribute('data-solid', window.scrollY > 8 || (menu ? !menu.hidden : false));
+  };
+  window.addEventListener('scroll', updateSolid, { passive: true });
+  updateSolid();
 
   if (toggle && menu) {
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
+      updateSolid();
     };
 
     toggle.addEventListener('click', () => {
@@ -140,26 +139,11 @@ const pageCurrent = (href: string) => (!href.includes('#') && trimSlash(href) ==
     });
   }
 
-  // Active section: highlight the matching link (desktop pill slides between links).
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('header nav a[href*="#"]'));
-  const indicator = document.getElementById('nav-indicator');
+  // Active section: mark the matching link with aria-current (lilac underline on desktop).
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('header nav a[href*="#"], #mobile-menu a[href*="#"]'));
   const idOf = (link: HTMLAnchorElement) => link.getAttribute('href')?.split('#')[1] ?? '';
+  const ids = new Set(links.map(idOf));
   let currentId: string | null = null;
-
-  const moveIndicator = () => {
-    if (!indicator) return;
-    const active = Array.from(document.querySelectorAll<HTMLAnchorElement>('#nav-links a[aria-current]')).find(
-      (link) => link.offsetParent !== null,
-    );
-    if (!active) {
-      indicator.style.opacity = '0';
-      return;
-    }
-    const item = active.parentElement as HTMLElement;
-    indicator.style.width = `${item.offsetWidth}px`;
-    indicator.style.transform = `translateX(${item.offsetLeft}px)`;
-    indicator.style.opacity = '1';
-  };
 
   const setActive = (id: string | null) => {
     if (id === currentId) return;
@@ -168,23 +152,17 @@ const pageCurrent = (href: string) => (!href.includes('#') && trimSlash(href) ==
       if (id !== null && idOf(link) === id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    moveIndicator();
   };
 
-  if ('IntersectionObserver' in window) {
-    if (links.length > 0) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) setActive(entry.target.id);
-          }
-        },
-        { rootMargin: '-45% 0px -50% 0px' },
-      );
-      document.querySelectorAll('main section[id]').forEach((section) => observer.observe(section));
-    }
-    window.addEventListener('resize', moveIndicator);
-    document.fonts?.ready.then(moveIndicator);
+  if ('IntersectionObserver' in window && links.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(ids.has(entry.target.id) ? entry.target.id : null);
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    document.querySelectorAll('main section[id]').forEach((section) => observer.observe(section));
   }
-  moveIndicator();
 </script>

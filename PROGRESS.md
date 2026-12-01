@@ -280,3 +280,63 @@
 
 ## Lilac icon hover (2026-10-29)
 - Servicios y Proceso: al pasar el mouse por una tarjeta o paso, el contenedor del ícono pasa a `lilac #AF70EB` con el ícono en `ink` (antes `accent` con ícono blanco). Proceso gana el mismo contenedor de ícono que Servicios. Textos sin cambios. Contraste `ink` sobre `lilac` 5,9:1.
+
+## SEO técnico: canonical, sitemap, 404 y metadatos (2026-11-09)
+
+### Hecho
+- Causa del aviso de Search Console ("Página alternativa con etiqueta canónica adecuada"): `site` era `https://kaplatech.com.ar` y Vercel redirige ese dominio a `www`, así que cada página declaraba como canónica una URL que redirige. Ahora `site` es `https://www.kaplatech.com.ar`.
+- Una sola fuente para URLs absolutas: `src/utils/urls.ts` (usa `site` + rutas de `content.ts`). Canonical, hreflang, `og:url`, JSON-LD, sitemap y robots salen de ahí.
+- Sin barra final: `trailingSlash: 'never'` (Astro) y `"trailingSlash": false` (Vercel). `/en/` pasó a `/en`. Las URLs con barra redirigen (308) a la versión sin barra.
+- `sitemap.xml` con `<lastmod>` (fecha del build). `robots.txt` apunta al sitemap con www.
+- Página 404 propia (`src/pages/404.astro`), con `noindex` y sin canonical; Vercel la sirve con estado 404.
+- JSON-LD en `@graph`: `Organization` (logo, `areaServed` Argentina, `contactPoint` con el WhatsApp, redes), `WebSite` y `FAQPage` (solo en la home y solo con preguntas respondidas, las visibles). Sin dirección física: no hay una pública.
+- Títulos (50–60 caracteres) y descripciones (140–160) únicos por página, aprobados por el dueño. `lang="es-AR"`. Etiquetas `twitter:title/description/image`.
+- `/proyectos`: los nombres de proyecto pasaron de `h3` a `h2` (no había `h2`).
+- Rendimiento: las líneas de la red del hero ya no animan `stroke-dashoffset` (redibujaba el SVG en cada cuadro).
+
+### Verificado (en vivo, después del deploy)
+- `kaplatech.com.ar`, `http://www...`, `/nosotros/`, `/en/` redirigen con 308 a la URL canónica. `http://kaplatech.com.ar` hace 2 saltos (http→https lo fuerza Vercel por dominio; no se puede evitar desde `vercel.json`).
+- Las 8 páginas: canonical autorreferenciado con www y sin barra; títulos únicos. 404 real con `noindex`. HSTS, nosniff, X-Frame-Options y compresión Brotli activos.
+- Lighthouse móvil (local, build de producción, 3 corridas): Rendimiento 74 → ~90 (79–90), Accesibilidad, Buenas prácticas y SEO 100. El sitio en vivo antes daba 71/100/100/100.
+
+### Pendiente
+- Rendimiento < 95: lo que queda es la animación de entrada del navbar (`nav-drop`) sobre un fondo con `backdrop-filter: blur`. Sin esa animación da 96–100. Decisión del dueño.
+- Tareas en Search Console: ver `SETUP.md`, sección 8 bis.
+
+
+## Rediseño de la home según "Kapla Design System.pdf" (2026-12-01, rama `rediseno-home`)
+
+### Hecho
+- **Header** como en el PDF: barra a todo el ancho, transparente sobre el hero; al bajar (o al abrir el menú móvil) aparece un fondo `ink` translúcido con blur. Logo a la izquierda; Servicios, Proceso, Proyectos, Nosotros, FAQ; selector "ES · EN" en texto; botón "Auditoría gratis" (`btn-primary`). La sección activa se marca con `aria-current` y una línea `lilac`. Móvil: logo, ES · EN y hamburguesa; panel navy debajo.
+- Los enlaces del menú ahora llevan a secciones de la home (`#proceso`, `#proyectos`, `#nosotros` son nuevos). `/proyectos` y `/nosotros` siguen existiendo; a `/proyectos` se llega con "Ver todos los proyectos →".
+- **Hero** en dos columnas (una en móvil): píldora "Automatización e IA para PyMEs en Argentina", "Automatizamos" en `sun` + palabra rotante en `lilac` (mismo ciclo de 12 s, ahora alineada a la izquierda), subtítulo en `accent-light`, texto de apoyo, botones "Quiero una auditoría" (con logo de WhatsApp) y "Ver trabajo" (`btn-outline`), y tres beneficios con check. A la derecha `HeroFlow.astro`: consulta de WhatsApp → panel "Automatización KAPLA" con tres pasos que se tildan en secuencia y en loop (solo CSS, opacity/transform; con movimiento reducido se ven tildados). Leyenda "Ejemplo ilustrativo de una automatización".
+- Fondo del hero: quedan las luces difusas y la grilla de puntos; **se quitó el grafo de red interactivo** (y su JavaScript).
+- **Servicios** (banda navy), **Proceso** (ink, 01–04 con barrita lilac, sin íconos), **Proyectos** (banda navy, 2 tarjetas con captura real, etiqueta, resumen y "Ver en vivo →"), **Nosotros** (ink, `HomeAbout.astro`: foto, título con resaltado lilac, texto, iniciales, nombre y cargo), **FAQ** (banda navy, acordeón con `button` + `aria-expanded` + `aria-controls`, la primera abierta; sin JS se ven todas las respuestas), **Cierre** (ink, "Pedí tu auditoría gratis" con brillo violeta, WhatsApp + email) y **footer** en una línea (logo, redes, aviso de privacidad, ©).
+- Encabezados de sección con etiqueta chica + título largo (`SectionHeading.astro`, `kicker`, `text-glow`). `Section` gana la prop `band` (fondo navy); se quitó el fondo alternado automático.
+- Textos nuevos del PDF en `content.ts` (ES y EN): títulos de sección, textos más cortos de Servicios y Proceso, etiquetas y resúmenes de proyectos, bloque Nosotros, cargo "Fundador · Ingeniero de software".
+- Fondo de `body` pasa a `ink`; el aviso de privacidad pasa a colores oscuros (el header transparente no se leía sobre blanco). Anillo de foco por defecto: `accent-light`.
+- Botón flotante: logo completo de WhatsApp más grande, verde con ícono `ink`.
+
+### Verificado
+- `npx astro check`: 0 errores. `npm run build`: OK (9 páginas).
+- Vista en 1280, 768 y 375 px (ES y EN): sin scroll horizontal, hero en una columna en móvil, grillas apiladas, menú móvil OK, FAQ abre y cierra, header sólido al bajar, sin errores en consola.
+
+### Contraste nuevo (WCAG AA)
+| Texto / fondo | Contraste |
+|---|---|
+| `sun` sobre `ink` | 18,2:1 |
+| `soft` / blanco sobre `navy` | 13,1:1 / 17,0:1 |
+| `muted-dark` sobre `navy` | 8,0:1 |
+| `accent-light` sobre `navy` | 6,7:1 |
+| `lilac` sobre `navy` | 5,1:1 |
+| `ink` sobre `lilac` (checks, ícono en hover) | 5,9:1 |
+
+### Decisiones
+- Header como barra (pedido del dueño, según el PDF) en lugar de la píldora flotante.
+- FAQ con botones (pedido del dueño) en lugar de `<details>`.
+- Botón flotante con ícono `ink`, no blanco: blanco sobre el verde de WhatsApp da 2,0:1.
+- `Opiniones` sigue fuera de la vista mientras no haya testimonios reales (en desarrollo aparece con ejemplos entre Nosotros y FAQ).
+
+### Pendiente
+- Medir Lighthouse móvil en el deploy de vista previa.
+- Revisar los textos en inglés nuevos (badge, beneficios, tarjeta de flujo, títulos).

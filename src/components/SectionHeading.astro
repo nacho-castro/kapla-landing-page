@@ -1,0 +1,31 @@
+---
+// Section header used on the home: small label (kicker) and the h2, with an optional lilac highlight.
+interface Props {
+  id: string;
+  kicker: string;
+  heading: string;
+  /** Part of the heading shown in lilac (must appear in `heading`). */
+  highlight?: string | undefined;
+  center?: boolean;
+  /** Fade up when it scrolls into view. */
+  reveal?: boolean;
+  class?: string;
+}
+
+const { id, kicker, heading, highlight, center = false, reveal = false, class: className = '' } = Astro.props;
+const hasHighlight = Boolean(highlight && heading.includes(highlight));
+const [before = heading, after = ''] = hasHighlight && highlight ? heading.split(highlight) : [heading];
+---
+
+<div data-reveal={reveal ? '' : undefined} class:list={[center && 'text-center', className]}>
+  <p class="kicker">{kicker}</p>
+  <h2
+    id={id}
+    class:list={[
+      'mt-3 text-3xl font-semibold tracking-tight text-balance text-white md:text-4xl',
+      center ? 'mx-auto' : 'max-w-2xl',
+    ]}
+  >
+    {before}{hasHighlight && <span class="text-glow">{highlight}</span>}{after}
+  </h2>
+</div>

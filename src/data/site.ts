@@ -42,6 +42,10 @@ export interface Project {
   name: string;
   /** Industry or kind of project, shown in the tab. */
   sector: string;
+  /** Short category label on the home card (e.g. 'Sistema · CRM'). */
+  tag: string;
+  /** One-line description on the home card. */
+  summary: string;
   /** Honest status label (e.g. 'En desarrollo'). Leave out when there is nothing to flag. */
   status?: string;
   /** Small logo shown next to the name (shown on a dark chip, so white logos work). */

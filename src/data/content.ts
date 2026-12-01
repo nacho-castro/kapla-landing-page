@@ -76,7 +76,7 @@ export interface Content {
     deviceMobile: string;
     shotAlt: (project: string, device: 'desktop' | 'mobile', screen: string) => string;
     testimonialsRegion: string;
-    founderAlt: (name: string, role: string) => string;
+    founderAlt: (name: string) => string;
   };
   whatsappMessage: string;
   nav: NavItem[];
@@ -86,23 +86,39 @@ export interface Content {
     titleLead: string;
     titleWords: string[];
     subtitle: string;
-    /** Word of the subtitle that breathes. */
-    highlight: string;
     support: string;
     primary: Cta;
     secondary: Cta;
+    /** Small pill above the title. */
+    badge: string;
+    /** Short benefits with a check, under the buttons. */
+    benefits: string[];
+    /** Illustrative automation card on the right of the hero. */
+    flow: {
+      source: string;
+      time: string;
+      message: string;
+      panel: string;
+      status: string;
+      steps: string[];
+      caption: string;
+    };
   };
+  /**
+   * `title` is the short name (small label on the home, h1 on its own page); `heading` is the long home title;
+   * `highlight` is the part of the heading shown in lilac.
+   */
   sections: Record<
-    'services' | 'projects' | 'why' | 'process' | 'testimonials' | 'founder' | 'faq' | 'contact',
-    { id: string; title: string; subtitle?: string }
+    'services' | 'projects' | 'why' | 'process' | 'about' | 'testimonials' | 'founder' | 'faq' | 'contact',
+    { id: string; title: string; subtitle?: string; heading?: string; highlight?: string }
   >;
   services: { icon: 'ai' | 'web' | 'crm' | 'social'; title: string; text: string; todo?: string }[];
   projects: Project[];
   why: { lead: string; paragraphs: string[]; cta: Cta };
-  process: { intro: string; steps: { icon: 'audit' | 'design' | 'build' | 'maintain'; title: string; text: string }[] };
+  process: { steps: { title: string; text: string }[] };
   founder: { name: string; role: string; bio: string[] };
   faq: { question: string; answer: string | null }[];
-  contact: { intro: string; whatsappLabel: string; emailLabel: string };
+  contact: { intro: string; whatsappLabel: string };
   pages: Record<'projects' | 'about', { metaTitle: string; metaDescription: string }>;
   privacy: PrivacyContent;
   notFound: { metaTitle: string; metaDescription: string; title: string; text: string; back: string };
@@ -115,7 +131,7 @@ const isDev = import.meta.env.DEV;
 const whatsappUrl = (message: string) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 
 function projectTexts(
-  texts: Record<string, { sector: string; description: string; features: string[] }>,
+  texts: Record<string, { sector: string; tag: string; summary: string; description: string; features: string[] }>,
   screens: Record<string, string>,
   shotAlt: Content['ui']['shotAlt'],
 ): Project[] {
@@ -125,11 +141,13 @@ function projectTexts(
       return { src: shot.src, label, alt: shotAlt(name, device, label) };
     });
   return projectBase.map((base) => {
-    const text = texts[base.id] ?? { sector: '', description: '', features: [] };
+    const text = texts[base.id] ?? { sector: '', tag: '', summary: '', description: '', features: [] };
     return {
       id: base.id,
       name: base.name,
       sector: text.sector,
+      tag: text.tag,
+      summary: text.summary,
       description: text.description,
       features: text.features,
       url: base.url,
@@ -163,7 +181,7 @@ const esFaq: Content['faq'] = [
 ];
 const esFounder: Content['founder'] = {
   name: 'Ignacio Castro',
-  role: 'Founder',
+  role: 'Fundador · Ingeniero de software',
   bio: [
     'Soy Ignacio, ingeniero de software. Automatizo procesos y sumo inteligencia artificial a PyMEs para que pierdan menos tiempo en tareas repetitivas.',
   ],
@@ -189,7 +207,7 @@ const es: Content = {
     socialLabel: 'Redes sociales',
     emailTodo: 'email de contacto.',
     projectsTabs: 'Proyectos',
-    viewProjects: 'Ver proyectos',
+    viewProjects: 'Ver todos los proyectos',
     openProject: (name) => `Ver el proyecto ${name}`,
     projectsStrip: 'Proyectos destacados (deslizá para ver más)',
     projectCounter: (current, total) => `Proyecto ${current} de ${total}`,
@@ -202,14 +220,14 @@ const es: Content = {
     deviceMobile: 'Celular',
     shotAlt: (project, device, screen) => `${project} ${device === 'desktop' ? 'en computadora' : 'en el celular'}: ${screen}.`,
     testimonialsRegion: 'Opiniones de clientes (deslizá para ver más)',
-    founderAlt: (name, role) => `${name}, ${role} de KAPLA`,
+    founderAlt: (name) => `${name}, fundador de KAPLA`,
   },
   whatsappMessage: 'Hola, quiero una auditoría gratis para mi negocio.',
   nav: [
     { label: 'Servicios', href: pagePath('es', 'home', 'servicios') },
-    { label: 'Proyectos', href: pagePath('es', 'projects') },
-    // "Nosotros" is its own page: Por qué KAPLA and the founder.
-    { label: 'Nosotros', href: pagePath('es', 'about') },
+    { label: 'Proceso', href: pagePath('es', 'home', 'proceso') },
+    { label: 'Proyectos', href: pagePath('es', 'home', 'proyectos') },
+    { label: 'Nosotros', href: pagePath('es', 'home', 'nosotros') },
     { label: 'FAQ', href: pagePath('es', 'home', 'faq') },
   ],
   navCta: { label: 'Auditoría gratis', href: esWhatsapp, external: true },
@@ -218,39 +236,62 @@ const es: Content = {
     titleLead: 'Automatizamos',
     titleWords: ['tus sistemas', 'tus redes', 'tus consultas', 'tus procesos', 'tus tareas'],
     subtitle: 'Tu negocio, completamente ordenado.',
-    highlight: 'ordenado',
     // TODO-CONTENIDO: owner approval of this proposed supporting line.
     support: 'Inteligencia artificial, páginas web, CRMs y redes sociales, para que tu negocio funcione sin tareas repetitivas.',
     primary: { label: 'Quiero una auditoría', href: esWhatsapp, external: true },
     secondary: { label: 'Ver trabajo', href: pagePath('es', 'home', 'proyectos') },
+    badge: 'Automatización e IA para PyMEs en Argentina',
+    benefits: ['Sin conocimientos técnicos', 'Se conecta con lo que ya usás', 'Hasta 2 revisiones gratis'],
+    flow: {
+      source: 'Nueva consulta',
+      time: '09:14',
+      message: '«Hola, ¿tienen turno para el jueves?»',
+      panel: 'Automatización KAPLA',
+      status: 'en curso',
+      steps: ['Respuesta enviada con los horarios libres', 'Turno agendado en el calendario', 'Cliente cargado en el CRM'],
+      caption: 'Ejemplo ilustrativo de una automatización',
+    },
   },
   sections: {
-    services: { id: 'servicios', title: 'Servicios', subtitle: 'Cuatro formas de ordenar y automatizar tu negocio.' },
-    projects: { id: 'proyectos', title: 'Proyectos', subtitle: 'Sistemas y sitios que ya están funcionando.' },
+    services: { id: 'servicios', title: 'Servicios', heading: 'Cuatro formas de ordenar y automatizar tu negocio' },
+    projects: {
+      id: 'proyectos',
+      title: 'Proyectos',
+      subtitle: 'Sistemas y sitios que ya están funcionando.',
+      heading: 'Sistemas y sitios que ya están funcionando',
+    },
     why: { id: 'por-que', title: 'Por qué KAPLA' },
-    process: { id: 'proceso', title: 'Proceso' },
+    process: { id: 'proceso', title: 'Proceso', heading: 'Cuatro pasos claros, del diagnóstico al mantenimiento' },
+    about: {
+      id: 'nosotros',
+      title: 'Nosotros',
+      heading: 'Menos tareas repetitivas, menos errores y más tiempo para tu negocio',
+      highlight: 'más tiempo para tu negocio',
+      subtitle:
+        'Diseñamos e implementamos automatizaciones e inteligencia artificial a medida para PyMEs. Cada solución se piensa para los desafíos de tu negocio.',
+    },
     testimonials: { id: 'opiniones', title: 'Lo que dicen nuestros clientes' },
     founder: { id: 'fundador', title: 'Fundador' },
-    faq: { id: 'faq', title: 'Preguntas frecuentes' },
-    contact: { id: 'contacto', title: 'Pedí tu auditoría gratis' },
+    faq: { id: 'faq', title: 'Preguntas frecuentes', heading: 'Lo que suelen preguntarnos' },
+    contact: { id: 'contacto', title: 'Pedí tu auditoría gratis', highlight: 'auditoría gratis' },
   },
   // TODO-CONTENIDO: owner approval of these proposed texts. No prices: they are discussed on WhatsApp.
   services: [
     {
       icon: 'ai',
       title: 'Automatización con IA',
-      text: 'Dejamos que la inteligencia artificial se ocupe de lo repetitivo: responder consultas, ordenar datos y armar informes.',
+      text: 'La IA se ocupa de lo repetitivo: responder consultas, ordenar datos y armar informes.',
     },
     { icon: 'web', title: 'Páginas web', text: 'Sitios claros y rápidos que explican qué hacés y hacen fácil que te contacten.' },
     {
       icon: 'crm',
       title: 'CRM a medida',
-      text: 'Un sistema para seguir a tus clientes y consultas en un solo lugar, armado según cómo trabajás.',
+      text: 'Tus clientes y consultas en un solo lugar, armado según cómo trabajás.',
     },
     {
       icon: 'social',
       title: 'Gestión de redes',
-      text: 'Nos encargamos de gestionar y publicar tus redes. No grabamos ni producimos el contenido.',
+      text: 'Gestionamos y publicamos tus redes. No grabamos ni producimos el contenido.',
       todo: 'Alcance exacto de la gestión de redes (qué incluye, frecuencia, plataformas).',
     },
   ],
@@ -258,6 +299,8 @@ const es: Content = {
     {
       miclase: {
         sector: 'Gestor para profesores particulares',
+        tag: 'Sistema · CRM',
+        summary: 'Gestor para profesores particulares: alumnos, calendario, asistencia y cobros en un solo lugar.',
         description:
           'Alumnos, calendario, asistencia y cobros en un solo lugar. Para profesores de idiomas, música, arte, matemática y más.',
         features: [
@@ -269,6 +312,8 @@ const es: Content = {
       },
       jorgelinapmp: {
         sector: 'Sitio web de artista',
+        tag: 'Página web',
+        summary: 'Sitio web de artista para mostrar obras y presentar a la artista.',
         description: 'Sitio web para mostrar obras y presentar a la artista.',
         features: [],
       },
@@ -287,24 +332,14 @@ const es: Content = {
     cta: { label: 'Quiero una auditoría', href: esWhatsapp, external: true },
   },
   process: {
-    intro: 'Cuatro pasos claros, desde el primer diagnóstico hasta el mantenimiento.',
     steps: [
+      { title: 'Auditoría', text: 'Revisamos cómo trabaja tu equipo y detectamos qué tareas consumen más tiempo.' },
+      { title: 'Diseño', text: 'Definimos juntos qué se automatiza, con qué herramientas y dónde suma la IA.' },
       {
-        icon: 'audit',
-        title: 'Auditoría',
-        text: 'Revisamos cómo trabaja hoy tu equipo y detectamos qué tareas consumen más tiempo o generan errores.',
-      },
-      {
-        icon: 'design',
-        title: 'Diseño',
-        text: 'Definimos juntos qué se automatiza, con qué herramientas y dónde suma la inteligencia artificial.',
-      },
-      {
-        icon: 'build',
         title: 'Implementación',
-        text: 'Ponemos el sistema en marcha y lo conectamos con lo que ya usás, sin frenar tu operación.',
+        text: 'Lo ponemos en marcha y lo conectamos con lo que ya usás, sin frenar tu operación.',
       },
-      { icon: 'maintain', title: 'Mantenimiento', text: esAfter },
+      { title: 'Mantenimiento', text: 'Hasta 2 revisiones gratis. Después, cada consulta extra tiene un costo.' },
     ],
   },
   founder: esFounder,
@@ -312,7 +347,6 @@ const es: Content = {
   contact: {
     intro: 'Escribinos por WhatsApp, contanos cómo trabajás hoy y vemos por dónde empezar.',
     whatsappLabel: 'Escribinos por WhatsApp',
-    emailLabel: 'O escribinos por email',
   },
   pages: {
     projects: {
@@ -400,7 +434,7 @@ const enFaq: Content['faq'] = [
 ];
 const enFounder: Content['founder'] = {
   name: 'Ignacio Castro',
-  role: 'Founder',
+  role: 'Founder · Software engineer',
   bio: [
     "I'm Ignacio, a software engineer. I automate processes and add artificial intelligence to small and medium businesses so they lose less time on repetitive tasks.",
   ],
@@ -426,7 +460,7 @@ const en: Content = {
     socialLabel: 'Social media',
     emailTodo: 'contact email.',
     projectsTabs: 'Projects',
-    viewProjects: 'View projects',
+    viewProjects: 'View all projects',
     openProject: (name) => `View the ${name} project`,
     projectsStrip: 'Featured projects (swipe to see more)',
     projectCounter: (current, total) => `Project ${current} of ${total}`,
@@ -439,13 +473,14 @@ const en: Content = {
     deviceMobile: 'Phone',
     shotAlt: (project, device, screen) => `${project} ${device === 'desktop' ? 'on a computer' : 'on a phone'}: ${screen}.`,
     testimonialsRegion: 'Client testimonials (swipe to see more)',
-    founderAlt: (name, role) => `${name}, ${role} of KAPLA`,
+    founderAlt: (name) => `${name}, founder of KAPLA`,
   },
   whatsappMessage: "Hi, I'd like a free audit for my business.",
   nav: [
     { label: 'Services', href: pagePath('en', 'home', 'servicios') },
-    { label: 'Projects', href: pagePath('en', 'projects') },
-    { label: 'About us', href: pagePath('en', 'about') },
+    { label: 'Process', href: pagePath('en', 'home', 'proceso') },
+    { label: 'Projects', href: pagePath('en', 'home', 'proyectos') },
+    { label: 'About us', href: pagePath('en', 'home', 'nosotros') },
     { label: 'FAQ', href: pagePath('en', 'home', 'faq') },
   ],
   navCta: { label: 'Free audit', href: enWhatsapp, external: true },
@@ -454,32 +489,55 @@ const en: Content = {
     titleLead: 'We automate',
     titleWords: ['your systems', 'your social media', 'your inquiries', 'your processes', 'your tasks'],
     subtitle: 'Your business, fully organized.',
-    highlight: 'organized',
     support: 'Artificial intelligence, websites, CRMs and social media, so your business runs without repetitive tasks.',
     primary: { label: 'I want an audit', href: enWhatsapp, external: true },
     secondary: { label: 'See our work', href: pagePath('en', 'home', 'proyectos') },
+    badge: 'Automation and AI for small businesses in Argentina',
+    benefits: ['No technical knowledge needed', 'Works with the tools you already use', 'Up to 2 free revisions'],
+    flow: {
+      source: 'New inquiry',
+      time: '09:14',
+      message: '"Hi, do you have an appointment on Thursday?"',
+      panel: 'KAPLA automation',
+      status: 'running',
+      steps: ['Reply sent with the open time slots', 'Appointment booked in the calendar', 'Client added to the CRM'],
+      caption: 'Illustrative example of an automation',
+    },
   },
   sections: {
-    services: { id: 'servicios', title: 'Services', subtitle: 'Four ways to organize and automate your business.' },
-    projects: { id: 'proyectos', title: 'Projects', subtitle: 'Systems and websites that are already running.' },
+    services: { id: 'servicios', title: 'Services', heading: 'Four ways to organize and automate your business' },
+    projects: {
+      id: 'proyectos',
+      title: 'Projects',
+      subtitle: 'Systems and websites that are already running.',
+      heading: 'Systems and websites that are already running',
+    },
     why: { id: 'por-que', title: 'Why KAPLA' },
-    process: { id: 'proceso', title: 'Process' },
+    process: { id: 'proceso', title: 'Process', heading: 'Four clear steps, from diagnosis to maintenance' },
+    about: {
+      id: 'nosotros',
+      title: 'About us',
+      heading: 'Fewer repetitive tasks, fewer mistakes and more time for your business',
+      highlight: 'more time for your business',
+      subtitle:
+        'We design and implement custom automations and artificial intelligence for small businesses. Every solution is built around the challenges of your business.',
+    },
     testimonials: { id: 'opiniones', title: 'What our clients say' },
     founder: { id: 'fundador', title: 'Founder' },
-    faq: { id: 'faq', title: 'Frequently asked questions' },
-    contact: { id: 'contacto', title: 'Request your free audit' },
+    faq: { id: 'faq', title: 'Frequently asked questions', heading: 'What people usually ask us' },
+    contact: { id: 'contacto', title: 'Request your free audit', highlight: 'free audit' },
   },
   services: [
     {
       icon: 'ai',
       title: 'AI automation',
-      text: 'We let artificial intelligence handle the repetitive work: answering inquiries, organizing data and building reports.',
+      text: 'AI takes care of the repetitive work: answering inquiries, organizing data and building reports.',
     },
     { icon: 'web', title: 'Websites', text: 'Clear, fast websites that explain what you do and make it easy to contact you.' },
     {
       icon: 'crm',
       title: 'Custom CRM',
-      text: 'A system to follow your clients and inquiries in one place, built around how you work.',
+      text: 'Your clients and inquiries in one place, built around how you work.',
     },
     {
       icon: 'social',
@@ -492,6 +550,8 @@ const en: Content = {
     {
       miclase: {
         sector: 'Manager for private teachers',
+        tag: 'System · CRM',
+        summary: 'Manager for private teachers: students, calendar, attendance and payments in one place.',
         description:
           'Students, calendar, attendance and payments in one place. For teachers of languages, music, art, math and more.',
         features: [
@@ -503,6 +563,8 @@ const en: Content = {
       },
       jorgelinapmp: {
         sector: 'Artist website',
+        tag: 'Website',
+        summary: 'Artist website to show artwork and introduce the artist.',
         description: 'A website to show artwork and introduce the artist.',
         features: [],
       },
@@ -521,24 +583,14 @@ const en: Content = {
     cta: { label: 'I want an audit', href: enWhatsapp, external: true },
   },
   process: {
-    intro: 'Four clear steps, from the first diagnosis to maintenance.',
     steps: [
+      { title: 'Audit', text: 'We review how your team works and find which tasks take the most time.' },
+      { title: 'Design', text: 'Together we define what gets automated, with which tools and where AI adds value.' },
       {
-        icon: 'audit',
-        title: 'Audit',
-        text: 'We review how your team works today and find which tasks take the most time or cause errors.',
-      },
-      {
-        icon: 'design',
-        title: 'Design',
-        text: 'Together we define what gets automated, with which tools and where artificial intelligence adds value.',
-      },
-      {
-        icon: 'build',
         title: 'Implementation',
-        text: 'We put the system into operation and connect it with what you already use, without slowing down your operation.',
+        text: 'We put it into operation and connect it with what you already use, without slowing down your operation.',
       },
-      { icon: 'maintain', title: 'Maintenance', text: enAfter },
+      { title: 'Maintenance', text: 'Up to 2 free revisions. After that, each extra request has a cost.' },
     ],
   },
   founder: enFounder,
@@ -546,7 +598,6 @@ const en: Content = {
   contact: {
     intro: 'Message us on WhatsApp, tell us how you work today and we will see where to start.',
     whatsappLabel: 'Message us on WhatsApp',
-    emailLabel: 'Or email us',
   },
   pages: {
     projects: {

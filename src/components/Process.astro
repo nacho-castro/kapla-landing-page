@@ -1,34 +1,21 @@
 ---
-import Glow from './Glow.astro';
-import Icon from './Icon.astro';
 import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
 import { getContent } from '../data/content';
 
 const c = getContent(Astro.currentLocale);
-const { id, title } = c.sections.process;
+const { id, title, heading = title } = c.sections.process;
 ---
 
 <Section id={id} tone="dark" labelledBy={`${id}-title`}>
-  <Glow slot="background" variant="b" />
-  <div data-reveal>
-    <h2 id={`${id}-title`} class="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h2>
-    <p class="mt-4 max-w-2xl text-lg text-muted-dark">
-      {c.process.intro}
-    </p>
-  </div>
-  <ol class="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+  <SectionHeading reveal id={`${id}-title`} kicker={title} heading={heading} />
+  <ol class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {
       c.process.steps.map((step, index) => (
-        <li data-reveal class="group border-t border-line-dark pt-6">
-          <div class="flex items-center gap-3 text-accent-light">
-            <span class="inline-flex size-12 items-center justify-center rounded-xl bg-white/10 transition-colors duration-300 group-hover:bg-lilac group-hover:text-ink">
-              <Icon name={step.icon} />
-            </span>
-            <span class="text-sm font-semibold tabular-nums">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-          </div>
-          <h3 class="mt-4 text-lg font-semibold">{step.title}</h3>
+        <li data-reveal class="rounded-2xl border border-white/10 bg-navy/40 p-6">
+          <span aria-hidden="true" class="text-sm font-semibold text-accent-light tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+          <span aria-hidden="true" class="mt-3 block h-0.5 w-8 rounded-full bg-lilac" />
+          <h3 class="mt-5 text-lg font-semibold text-white">{step.title}</h3>
           <p class="mt-2 text-muted-dark">{step.text}</p>
         </li>
       ))

@@ -1,52 +1,78 @@
 ---
-import Glow from './Glow.astro';
+// FAQ accordion: each question is a button (aria-expanded + aria-controls) that shows or hides its answer.
+// The first answer starts open. Without JavaScript every answer is visible (see global.css).
 import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
 import TodoContent from './TodoContent.astro';
 import { getContent } from '../data/content';
 
 const c = getContent(Astro.currentLocale);
-const { id, title } = c.sections.faq;
+const { id, title, heading = title } = c.sections.faq;
 const { faq, showFaq } = c;
 const isDev = import.meta.env.DEV;
 // Production shows only questions with a real answer; development also shows the pending ones.
 const items = faq.filter((item) => isDev || item.answer !== null);
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq
-    .filter((item) => item.answer !== null)
-    .map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer },
-    })),
-};
 ---
 
 {
   showFaq && (
-    <Section id={id} tone="dark" labelledBy={`${id}-title`}>
-  <Glow slot="background" variant="b" />
-      <h2 id={`${id}-title`} class="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h2>
-      <div data-reveal class="mt-10 max-w-3xl divide-y divide-white/15 border-y border-white/15">
-        {items.map((item) => (
-          <details class="group py-1">
-            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
-              {item.question}
-              <span
-                aria-hidden="true"
-                class="shrink-0 text-2xl leading-none text-accent-light transition-transform group-open:rotate-45 motion-reduce:transition-none"
+    <Section id={id} tone="dark" band labelledBy={`${id}-title`}>
+      <SectionHeading reveal center id={`${id}-title`} kicker={title} heading={heading} />
+      <div data-reveal data-faq class="mx-auto mt-12 max-w-3xl divide-y divide-white/10 border-y border-white/10">
+        {items.map((item, i) => {
+          const open = i === 0;
+          return (
+            <div>
+              <h3>
+                <button
+                  type="button"
+                  id={`faq-q-${i}`}
+                  aria-expanded={open ? 'true' : 'false'}
+                  aria-controls={`faq-a-${i}`}
+                  class="group flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left text-base font-semibold text-white md:text-lg"
+                >
+                  {item.question}
+                  <span
+                    data-faq-icon
+                    aria-hidden="true"
+                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent-light transition-colors group-hover:bg-white/15 motion-reduce:transition-none"
+                  >
+                    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round">
+                      <path d="M6 12h12" />
+                      <path
+                        d="M12 6v12"
+                        class="origin-center transition-transform duration-200 group-aria-expanded:scale-y-0 motion-reduce:transition-none"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+              <div
+                id={`faq-a-${i}`}
+                role="region"
+                aria-labelledby={`faq-q-${i}`}
+                data-faq-panel
+                hidden={!open}
+                class="pr-12 pb-5 text-muted-dark"
               >
-                +
-              </span>
-            </summary>
-            <div class="pb-4 text-lg leading-relaxed text-muted-dark">
-              {item.answer !== null ? <p>{item.answer}</p> : <TodoContent tone="dark">respuesta real a esta pregunta.</TodoContent>}
+                {item.answer !== null ? <p>{item.answer}</p> : <TodoContent tone="dark">respuesta real a esta pregunta.</TodoContent>}
+              </div>
             </div>
-          </details>
-        ))}
+          );
+        })}
       </div>
-      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     </Section>
   )
 }
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-faq] button[aria-controls]')) {
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!panel) continue;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  }
+</script>
