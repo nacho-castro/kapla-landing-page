@@ -317,10 +317,16 @@ const es: Content = {
       },
       jorgelinapmp: {
         sector: 'Sitio web de artista',
-        tag: 'Página web',
-        summary: 'Sitio web de artista para mostrar obras y presentar a la artista.',
-        description: 'Sitio web para mostrar obras y presentar a la artista.',
-        features: [],
+        tag: 'Web · SEO · Analítica',
+        summary: 'Un sitio para mostrar su obra, pensado para que la encuentren en Google y medir qué funciona.',
+        description:
+          'Sitio web para que la artista muestre sus obras y se presente. Además del diseño, trabajamos el SEO para que la encuentren en buscadores y configuramos la analítica para entender cuánta gente la visita.',
+        features: [
+          'Sitio web a medida para mostrar obras y su historia',
+          'SEO: para que la encuentren cuando la buscan en Google',
+          'Analítica: saber cuántas personas visitan el sitio y qué miran',
+        ],
+        role: 'Web + SEO + analítica',
       },
       misrutinasonline: {
         sector: 'Plataforma de rutinas para entrenadores y gimnasios',
@@ -583,10 +589,16 @@ const en: Content = {
       },
       jorgelinapmp: {
         sector: 'Artist website',
-        tag: 'Website',
-        summary: 'Artist website to show artwork and introduce the artist.',
-        description: 'A website to show artwork and introduce the artist.',
-        features: [],
+        tag: 'Web · SEO · Analytics',
+        summary: 'A site to show her work, built to be found on Google and to measure what works.',
+        description:
+          'A website for the artist to show her work and introduce herself. Besides the design, we work on SEO so she can be found in search engines and set up analytics to understand how many people visit.',
+        features: [
+          'Custom website to show artwork and her story',
+          'SEO: so people find her when they search on Google',
+          'Analytics: know how many people visit and what they look at',
+        ],
+        role: 'Web + SEO + analytics',
       },
       misrutinasonline: {
         sector: 'Routine platform for trainers and gyms',

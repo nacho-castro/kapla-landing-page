@@ -31,17 +31,22 @@ const { projects, ui } = c;
         const shot = p.desktop[0];
         return (
           <li data-reveal class="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
-            <div class="aspect-[16/10] overflow-hidden border-b border-white/10 bg-ink">
+            <a
+              href={`${pagePath(lang, 'projects')}#${p.id}`}
+              aria-label={ui.openProject(p.name)}
+              class="block aspect-[16/10] overflow-hidden border-b border-white/10 bg-ink"
+            >
               {shot && (
                 <Image
                   src={shot.src}
-                  alt={shot.alt}
+                  alt=""
                   widths={[560, 800, 1100]}
                   sizes="(min-width: 1152px) 540px, (min-width: 768px) 46vw, 92vw"
-                  quality={85} class="size-full object-cover object-top"
+                  quality={85}
+                  class="size-full object-cover object-top transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
                 />
               )}
-            </div>
+            </a>
             <div class="flex flex-1 flex-col p-6">
               <p class="kicker">{p.tag}</p>
               <h3 class="mt-2 text-xl font-semibold text-white">{p.name}</h3>

@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import miclaseLogo from '../assets/projects/miclase-logo-512.png';
 import jorgelinaLogo from '../assets/projects/logo_jpmp_blanco.png';
+import misrutinasLogo from '../assets/projects/misrutinas-logo.png';
 
 export type ServiceIcon = 'ai' | 'web' | 'crm' | 'social';
 export type ProcessIcon = 'audit' | 'design' | 'build' | 'maintain';
@@ -121,6 +122,7 @@ export const projectBase: ProjectBase[] = [
   {
     id: 'misrutinasonline',
     name: 'Mis Rutinas Online',
+    logo: misrutinasLogo,
     creditedTo: { name: 'Turing', url: 'https://www.instagram.com/turing_tothefuture/' },
     url: 'https://misrutinasonline.com/',
     domain: 'misrutinasonline.com',
