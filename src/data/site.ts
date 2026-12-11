@@ -52,6 +52,10 @@ export interface Project {
   logo?: ImageMetadata;
   description: string;
   features: string[];
+  /** Badge with KAPLA's role when it is not a build (e.g. 'Mantenimiento y monitoreo 24 hs'). */
+  role?: string;
+  /** Credit to the team that built the project. */
+  credit?: { label: string; name: string; url: string };
   url: string;
   /** Domain shown in the browser frame. */
   domain: string;
@@ -63,6 +67,8 @@ export interface ProjectBase {
   id: string;
   name: string;
   logo?: ImageMetadata;
+  /** Team that built the project, when it is not KAPLA (the label is translated in content.ts). */
+  creditedTo?: { name: string; url: string };
   url: string;
   domain: string;
   /** Screenshots by device. Files: src/assets/projects/<id>-desktop-<screen>.jpg and <id>-celular-<screen>.jpg. */
@@ -111,6 +117,15 @@ export const projectBase: ProjectBase[] = [
     domain: 'jorgelinapmp.com.ar',
     desktop: shots('jorgelinapmp', 'desktop'),
     mobile: shots('jorgelinapmp', 'celular'),
+  },
+  {
+    id: 'misrutinasonline',
+    name: 'Mis Rutinas Online',
+    creditedTo: { name: 'Turing', url: 'https://www.instagram.com/turing_tothefuture/' },
+    url: 'https://misrutinasonline.com/',
+    domain: 'misrutinasonline.com',
+    desktop: shots('misrutinasonline', 'desktop'),
+    mobile: shots('misrutinasonline', 'celular'),
   },
 ];
 

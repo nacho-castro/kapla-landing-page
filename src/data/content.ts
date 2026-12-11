@@ -131,7 +131,10 @@ const isDev = import.meta.env.DEV;
 const whatsappUrl = (message: string) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 
 function projectTexts(
-  texts: Record<string, { sector: string; tag: string; summary: string; description: string; features: string[] }>,
+  texts: Record<
+    string,
+    { sector: string; tag: string; summary: string; description: string; features: string[]; role?: string; creditLabel?: string }
+  >,
   screens: Record<string, string>,
   shotAlt: Content['ui']['shotAlt'],
 ): Project[] {
@@ -150,6 +153,8 @@ function projectTexts(
       summary: text.summary,
       description: text.description,
       features: text.features,
+      ...(text.role ? { role: text.role } : {}),
+      ...(base.creditedTo && text.creditLabel ? { credit: { label: text.creditLabel, ...base.creditedTo } } : {}),
       url: base.url,
       domain: base.domain,
       ...(base.logo ? { logo: base.logo } : {}),
@@ -316,6 +321,21 @@ const es: Content = {
         summary: 'Sitio web de artista para mostrar obras y presentar a la artista.',
         description: 'Sitio web para mostrar obras y presentar a la artista.',
         features: [],
+      },
+      misrutinasonline: {
+        sector: 'Plataforma de rutinas para entrenadores y gimnasios',
+        tag: 'Mantenimiento · Monitoreo 24 hs',
+        summary: 'Su plataforma de rutinas no puede caerse. KAPLA la vigila y la mantiene funcionando las 24 horas.',
+        description:
+          'Mis Rutinas Online es la plataforma de entrenadores, profesores y gimnasios para gestionar clientes y rutinas. En KAPLA no la desarrollamos: nos encargamos del mantenimiento y del monitoreo, junto al equipo de Turing, para que siga en pie las 24 horas y sus usuarios entren siempre.',
+        features: [
+          'Monitoreo del sitio las 24 horas',
+          'Atención técnica ante cualquier incidente',
+          'Mantenimiento continuo para que nunca se caiga',
+          'Trabajo en conjunto con el equipo de Turing',
+        ],
+        role: 'Mantenimiento y monitoreo 24 hs',
+        creditLabel: 'En conjunto con',
       },
     },
     { hero: 'Inicio', funciones: 'Funciones', 'como-funciona': 'Cómo funciona', pantallas: 'Pantallas', obras: 'Obras' },
@@ -567,6 +587,21 @@ const en: Content = {
         summary: 'Artist website to show artwork and introduce the artist.',
         description: 'A website to show artwork and introduce the artist.',
         features: [],
+      },
+      misrutinasonline: {
+        sector: 'Routine platform for trainers and gyms',
+        tag: 'Maintenance · 24/7 monitoring',
+        summary: 'Their routine platform cannot go down. KAPLA watches over it and keeps it running around the clock.',
+        description:
+          'Mis Rutinas Online is the platform trainers, teachers and gym owners use to manage clients and routines. We did not build it at KAPLA: we handle maintenance and monitoring, together with the Turing team, so it stays up around the clock and its users can always get in.',
+        features: [
+          'Site monitoring, 24 hours a day',
+          'Technical response to any incident',
+          'Ongoing maintenance so it never goes down',
+          'Working together with the Turing team',
+        ],
+        role: '24/7 maintenance and monitoring',
+        creditLabel: 'Together with',
       },
     },
     { hero: 'Home', funciones: 'Features', 'como-funciona': 'How it works', pantallas: 'Screens', obras: 'Artwork' },

@@ -36,9 +36,9 @@ const { projects, ui } = c;
                 <Image
                   src={shot.src}
                   alt={shot.alt}
-                  widths={[400, 560, 800]}
+                  widths={[560, 800, 1100]}
                   sizes="(min-width: 1152px) 540px, (min-width: 768px) 46vw, 92vw"
-                  class="size-full object-cover object-top"
+                  quality={85} class="size-full object-cover object-top"
                 />
               )}
             </div>
@@ -46,6 +46,14 @@ const { projects, ui } = c;
               <p class="kicker">{p.tag}</p>
               <h3 class="mt-2 text-xl font-semibold text-white">{p.name}</h3>
               <p class="mt-2 flex-1 text-muted-dark">{p.summary}</p>
+              {p.credit && (
+                <p class="mt-3 text-sm text-muted-dark">
+                  {p.credit.label}{' '}
+                  <a href={p.credit.url} target="_blank" rel="noopener noreferrer" class="font-semibold text-accent-light underline-offset-4 hover:text-white hover:underline">
+                    {p.credit.name}<span class="sr-only"> ({ui.newTab})</span>
+                  </a>
+                </p>
+              )}
               <a
                 href={p.url}
                 target="_blank"
